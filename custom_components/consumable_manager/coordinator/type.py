@@ -167,10 +167,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         ]
 
     def _group_live_entities(self, group: dict[str, Any]) -> list[str]:
-        """分组的 live 成员 = 手动固定快照 ∪ 正则规则运行时匹配（去重保序）。
-
-        自定义耗材实体分组：其唯一成员即本集成合成的倒计时数据实体。
-        """
+        """分组的 live 成员 = 手动固定快照 ∪ 正则规则运行时匹配（去重保序）。"""
         if self._group_is_custom(group):
             return [self._custom_entity_id(group)]
         manual = [
@@ -361,6 +358,17 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         for group in self.groups:
             g_resolved = self._group_resolved(group)
             ttype, tval, tunit, top = self._group_threshold(group)
+            if self._group_is_custom(group):
+                value = self.custom_remaining_in_unit(group)
+                if value is not None and ttype in (
+                    THRESHOLD_TYPE_REMAINING_TIME, THRESHOLD_TYPE_USED_TIME
+                ):
+                    value = value * TIME_UNIT_TO_HOURS.get(
+                        group.get(CONF_LIFESPAN_UNIT, UNIT_DAYS), 24.0
+                    )
+                if evaluate_threshold(ttype, tval, top, [value], tunit):
+                    triggered.extend(g_resolved)
+                continue
             for entity_id, value in zip(
                 g_resolved, self._read_values(g_resolved, ttype)
             ):
@@ -394,6 +402,13 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         """该分组是否为自定义耗材实体（自建数据，不绑定实体）。"""
         return group.get(CONF_GROUP_KIND) == GROUP_KIND_CUSTOM
 
+    def group_by_id(self, group_id: str) -> dict[str, Any] | None:
+        """按 id 取当前生效的分组配置（实时读 options）。"""
+        for group in self.groups:
+            if group.get(CONF_GROUP_ID, "default") == group_id:
+                return group
+        return None
+
     def _custom_entity_id(self, group: dict[str, Any]) -> str:
         """自定义分组合成数据实体（倒计时传感器）的 entity_id。"""
         return custom_consumable_entity_id(
@@ -411,7 +426,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         if isinstance(added, date) and not isinstance(added, datetime):
             added = datetime(added.year, added.month, added.day)
         if added.tzinfo is None:
-            added = added.replace(tzinfo=timezone.utc)
+            added = as_local(added)
         return added
 
     def custom_elapsed_hours(self, group: dict[str, Any]) -> float | None:
@@ -423,16 +438,11 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         return (now - added).total_seconds() / 3600.0
 
     def custom_remaining_in_unit(self, group: dict[str, Any]) -> float | None:
-        """倒计时剩余时间（按寿命单位：天/小时/分钟）。
-
-        状态 = (added_at + lifespan) − now；寿命到期返回 0，逾期为负。
-        该数值直接作为合成数据实体的 state，供诊断实体按自由阈值判定。
-        """
+        """倒计时剩余时间（按寿命单位：天/小时/分钟）。"""
         added = self._custom_added_at(group)
         lifespan = _to_float(group.get(CONF_LIFESPAN))
         unit = group.get(CONF_LIFESPAN_UNIT, UNIT_DAYS)
-        # 冗余校验：寿命缺失 / 非正数视为无效配置 → 无倒计时（None），
-        # 评估阈值收到 None 不触发，避免 0/负寿命造成永久逾期误报。
+
         if added is None or lifespan is None or lifespan <= 0:
             return None
         factor = TIME_UNIT_TO_HOURS.get(unit, 24.0)
@@ -506,10 +516,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         }
 
     def group_min_value(self, group: dict[str, Any]) -> float | None:
-        """分组内实体实时值的最小值（None 不参与比较，全 None 返回 None）。
-
-        自定义分组返回合成数据实体的倒计时剩余值。
-        """
+        """分组内实体实时值的最小值（None 不参与比较，全 None 返回 None）。"""
         values = [
             v
             for v in self._read_values(self._group_resolved(group))
@@ -518,10 +525,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         return min(values) if values else None
 
     def group_member_data(self, group: dict[str, Any]) -> dict[str, Any]:
-        """分组成员明细（分正常 / 已触发两类），供分组数据传感器暴露给自动化。
-
-        自定义分组经此通用路径：合成数据实体即唯一成员，绑定按 Store 层读取。
-        """
+        """分组成员明细（分正常 / 已触发两类），供分组数据传感器暴露给自动化。"""
         g_resolved = self._group_resolved(group)
         ttype, tval, tunit, top = self._group_threshold(group)
         triggered = set(self.triggered_entities())
@@ -647,11 +651,8 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         }
         snapshot = snapshots.get(entity_id, {})
         state = self.hass.states.get(entity_id)
-        # 仅取 friendly_name：HA 2026.1 起 State.name 兜底 object_id 恒非空，
-        # 若用它判断会抢占「设备名 → 实体 id」回退链（同 _replace_description）。
         state_name = state.attributes.get("friendly_name") if state else None
-        # 显示名取值：friendly_name 优先（用户自定义实体名），
-        # 其次设备注册表设备名，最后实体 id。
+
         display = (
             state_name
             or snapshot.get("device_name")
@@ -673,9 +674,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
                 lines.append(self._md_kv(NOTIFY_TEXT_DESC_AREA, area))
             state = self.hass.states.get(eid)
             state_name = state.attributes.get("friendly_name") if state else None
-            # 正则/手动匹配的实体没有绑定快照（不在 source_snapshots 中），
-            # 但若它们后续被显式绑定（bind 服务写入 consumable_id），此处透传
-            # entity_id 即可被快照命中；未绑定的实体显示「未知」。
+
             snapshot = snapshots.get(eid) or {"entity_id": eid}
             display = state_name or snapshot.get("device_name")
             if display:
@@ -698,8 +697,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
                 )
             parts.append("\n".join(lines))
         if not parts:
-            # 无触发实体（如刚恢复）：按各实体独立绑定层解析具体耗材；
-            # 全未命中显示「未知」。自定义分组的合成数据实体已在 source_snapshots 中。
+
             matched: list[str] = []
             seen: set[str] = set()
             for snap in self.source_snapshots:
@@ -724,11 +722,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
 
     def _reset_group_added_at(self, options: dict[str, Any],
             entity_id: str) -> None:
-        """勾选更换后重置对应自定义分组的计时起点（added_at = now）。
-
-        自定义耗材实体倒计时靠 added_at 推进；勾选「已更换」须从当前时刻重新计时，
-        否则会因无物理读数回正而永远停在逾期态。
-        """
+        """勾选更换后重置对应自定义分组的计时起点（added_at = now）。"""
         groups = options.get(CONF_BINDING_GROUPS)
         if not groups:
             return
@@ -744,14 +738,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             options[CONF_BINDING_GROUPS] = new_groups
 
     def _replacement_confirmed(self, entity_id: str) -> bool:
-        """恢复读数是否强到足以判定「已更换」（满值带判定）。
-
-        只有读数回到满量程 fresh 端 (1 − REPLACE_CONFIRM_RATIO) 带内才算确认：
-        - 剩余寿命 %：≥ 95（满量程 100 已知）
-        - 已使用时长：≤ 5% 阈值（计数器已清零）
-        - 其余（数值 / 剩余时间 / 自定义倒计时）：无满量程参考系或时间不可自然
-          恢复 → 不自动确认，仅手动勾选。
-        """
+        """恢复读数是否强到足以判定「已更换」（满值带判定）。"""
         for group in self.groups:
             if entity_id not in self._group_resolved(group):
                 continue
@@ -820,14 +807,8 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         newly_triggered: tuple[str, ...],
         newly_resolved: tuple[str, ...],
     ) -> None:
-        """每个触发实体各生成一条「更换」待办（差集驱动 + 内存恢复兜底）。
-
-        newly_resolved 不参与：恢复确认按全量扫描判定（步骤 2），
-        差集只用于触发侧的新增驱动。
-        """
+        """每个触发实体各生成一条「更换」待办（差集驱动 + 内存恢复兜底）。"""
         _ = newly_resolved
-        # 解绑清理用「展开后的实际实体集合」：绑定群组（group.xxx → 成员）时，
-        # 触发成员待办不应被误判为「已解绑」而删除。
         bound = set(self.resolved_source_entities())
         replace_prefix = self._auto_uid(TODO_KIND_REPLACE) + "_"
         # 0. 内存恢复兜底：当前触发但缺 needs_action 待办 → 补建
@@ -854,9 +835,6 @@ class ConsumableTypeCoordinator(BaseCoordinator):
                 uid, summary, TODO_STATUS_NEEDS_ACTION, description
             )
         # 2. 恢复确认：扫描「待处理的更换待办 + 实体已不在触发集」逐条判定满值带。
-        #    用扫描而非 newly_resolved 差集：读数先弱恢复离场、之后才冲进满值带时，
-        #    差集不会再次出现（实体已不在旧基线里），扫描则每次刷新都能补上确认。
-        #    弱恢复不动待办 —— 不误扣库存，等用户手动勾选确认。
         triggered_now = (
             set(self._current_triggered.members)
             if self._current_triggered is not None
@@ -883,11 +861,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
     # ---- 通知（基于触发集合差集，不再读 alert_status 单 bit）----
     @callback
     def async_subscribe(self) -> Callable[[], None] | None:
-        """订阅绑定实体状态变化，即时刷新（手动改值即时检测跳变通知）。
-
-        自定义分组的合成数据实体由协调器自身刷新驱动，无外部状态变化，
-        排除以避免刷新回环。
-        """
+        """订阅绑定实体状态变化，即时刷新（手动改值即时检测跳变通知）。"""
         custom_ids = {
             self._custom_entity_id(g)
             for g in self.groups if self._group_is_custom(g)
