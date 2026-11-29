@@ -65,6 +65,12 @@ def _data_sensor_name(coordinator, group: dict[str, Any]) -> str:
     sep = "" if not suffix.isascii() else " "
     return f"{base}{sep}{suffix}"
 
+def _live_group(
+    coordinator: ConsumableTypeCoordinator, group: dict[str, Any]
+) -> dict[str, Any]:
+    """实时解析分组配置（options 运行期会被勾选重置 added_at 等改写）。"""
+    return coordinator.group_by_id(group.get(CONF_GROUP_ID, "default")) or group
+
 # ---- 静态实体描述符 ----
 STOCK_STATUS_DESCRIPTION = SensorEntityDescription(
     key="stock_status",
@@ -200,7 +206,7 @@ class ReplaceStatusSensor(
 
     @property
     def native_value(self) -> str:
-        return self.coordinator.group_status(self._group)
+        return self.coordinator.group_status(_live_group(self.coordinator, self._group))
 
     @property
     def icon(self) -> str:
@@ -209,7 +215,8 @@ class ReplaceStatusSensor(
 
     @property
     def extra_state_attributes(self) -> dict:
-        return self.coordinator.group_attributes(self._group)
+        return self.coordinator.group_attributes(
+            _live_group(self.coordinator, self._group))
 
 class GroupDataSensor(
     CoordinatorEntity[ConsumableTypeCoordinator], SensorEntity
@@ -246,8 +253,7 @@ class GroupDataSensor(
     @property
     def extra_state_attributes(self) -> dict:
         data = self.coordinator.group_member_data(self._group)
-        # 拍平为「已绑定实体数据」：每条组装成「实体名称 + 实体返回值」，
-        # 直接取实体的原始 state，不手动追加单位（实体返回什么就显示什么）
+
         members = (
             data.get("normal_entities", [])
             + data.get("triggered_entities", [])
@@ -290,8 +296,8 @@ class CustomConsumableSensor(
         self._group = group
         group_id = group.get(CONF_GROUP_ID, "default")
         self._attr_unique_id = f"{coordinator.entry_id}_customdata_{group_id}"
-        # 强制确定性 entity_id（供 bindings Store 与 bind_entity 服务使用）
-        self._attr_entity_id = custom_consumable_entity_id(
+
+        self.entity_id = custom_consumable_entity_id(
             coordinator.entry_id, group_id)
         self._attr_device_info = coordinator.device_info
         # 实体名 = 分组名 + 「数据」后缀（标签表本地化），与 GroupDataSensor 一致
@@ -299,11 +305,13 @@ class CustomConsumableSensor(
 
     @property
     def native_value(self) -> float | None:
-        return self.coordinator.custom_remaining_in_unit(self._group)
+        return self.coordinator.custom_remaining_in_unit(
+            _live_group(self.coordinator, self._group))
 
     @property
     def native_unit_of_measurement(self) -> str | None:
-        unit = self._group.get(CONF_LIFESPAN_UNIT, UNIT_DAYS)
+        unit = _live_group(self.coordinator, self._group).get(
+            CONF_LIFESPAN_UNIT, UNIT_DAYS)
         return _LIFESPAN_UNIT_TO_UOM.get(unit, "d")
 
     @property
@@ -317,7 +325,8 @@ class CustomConsumableSensor(
     @property
     def extra_state_attributes(self) -> dict:
         return {
-            "group": self._group.get(CONF_GROUP_NAME),
+            "group": _live_group(self.coordinator, self._group).get(
+                CONF_GROUP_NAME),
             "consumable_type": self.coordinator.cons_type,
             "kind": GROUP_KIND_CUSTOM,
         }
