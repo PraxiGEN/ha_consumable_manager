@@ -1,5 +1,73 @@
 {
   "title": "Consumable Manager",
+  "exceptions": {
+    "add_consumable_missing_fields": {
+      "message": "cons_type / model / name / unit are required fields"
+    },
+    "binding_not_found": {
+      "message": "No consumable binding found for entity {entity_id}"
+    },
+    "consumable_not_found": {
+      "message": "Consumable {consumable_id} not found in the library"
+    },
+    "invalid_threshold": {
+      "message": "default_threshold must be a non-negative number"
+    },
+    "invalid_threshold_type": {
+      "message": "Invalid default_threshold_type {value}. Supported: {supported}"
+    },
+    "invalid_threshold_unit": {
+      "message": "Invalid default_threshold_unit {value}. Supported: {supported}"
+    },
+    "invalid_type_key": {
+      "message": "type_key allows only lowercase letters, digits and underscores"
+    },
+    "invalid_unit": {
+      "message": "Invalid unit {unit}; must be a standard unit key. Supported: {supported}"
+    },
+    "meta_not_object": {
+      "message": "meta must be an object"
+    },
+    "missing_consumable_id": {
+      "message": "consumable_id is required: select a consumable explicitly or link a stock item"
+    },
+    "missing_data_type": {
+      "message": "data_type is required. Options: {supported}"
+    },
+    "missing_entity_id": {
+      "message": "entity_id is required"
+    },
+    "missing_name": {
+      "message": "name is required"
+    },
+    "missing_stock_item": {
+      "message": "Select a stock item"
+    },
+    "missing_type_key": {
+      "message": "type_key is required"
+    },
+    "stock_entry_missing": {
+      "message": "No stock entry configured"
+    },
+    "stock_entry_missing_link": {
+      "message": "No stock entry configured; cannot link a stock item"
+    },
+    "stock_item_not_found": {
+      "message": "Stock item {item_id} not found"
+    },
+    "type_key_exists": {
+      "message": "Type key {type_key} already exists (create-only; existing types cannot be overwritten)"
+    },
+    "unknown_consumable_type": {
+      "message": "Unknown consumable type {consumable_type}. Supported: {supported}"
+    },
+    "unknown_data_type": {
+      "message": "Unknown data_type {value}. Supported: {supported}"
+    },
+    "user_library_write_failed": {
+      "message": "Failed to write the user library: {message}"
+    }
+  },
   "config": {
     "step": {
       "user": {
