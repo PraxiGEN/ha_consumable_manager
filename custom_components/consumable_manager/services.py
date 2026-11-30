@@ -32,6 +32,16 @@ from .user_library import (
     user_library_path,
 )
 
+def _svc_error(key: str, **placeholders: Any) -> ServiceValidationError:
+    """服务校验错误：文案走 translations exceptions 段（随 HA 语言渲染）。"""
+    return ServiceValidationError(
+        translation_domain=DOMAIN,
+        translation_key=key,
+        translation_placeholders=(
+            {k: str(v) for k, v in placeholders.items()} if placeholders else None
+        ),
+    )
+
 # ---- 定位辅助 ----
 def _type_coordinators( hass: HomeAssistant, ) -> list[ConsumableTypeCoordinator]:
     """全部耗材类型条目的协调器（经 entry.runtime_data 定位）。"""
@@ -47,8 +57,7 @@ def _type_coordinators( hass: HomeAssistant, ) -> list[ConsumableTypeCoordinator
     return result
 
 async def _refresh_coordinator_libraries(hass: HomeAssistant) -> None:
-    """写库服务成功后：重新加载合并库并更新全部类型协调器的库引用 + 触发刷新，
-    使待办/通知描述立即反映新设备映射 / 新耗材（无需重启 HA）。"""
+    """写库后：重新加载合并库并更新全部类型协调器的库引用。"""
     library = await async_load_library(hass)
     for coord in _type_coordinators(hass):
         coord.update_library(library)
@@ -68,8 +77,6 @@ def _coerce_item_id( hass: HomeAssistant, raw: str | None ) -> str | None:
     reg = er.async_get(hass)
     reg_entry = reg.async_get(raw)
     if reg_entry is not None and reg_entry.unique_id:
-        # unique_id 约定为 {entry_id}_{item_id}；缺 "_"（非本集成实体等
-        # 防御分支）时原样返回，不抛 IndexError
         uid = str(reg_entry.unique_id)
         return uid.split("_", 1)[1] if "_" in uid else raw
     return raw
@@ -105,13 +112,11 @@ async def _resolve_consumable(
 ) -> tuple[Consumable, str]:
     """解析目标耗材：必须显式指定 consumable_id（或在调用前由关联库存项继承）。"""
     if not consumable_id:
-        raise ServiceValidationError(
-            "未指定 consumable_id，请在绑定时显式选择耗材或关联一个库存项"
-        )
+        raise _svc_error("missing_consumable_id")
     consumable = library.get(consumable_id)
     if consumable is None:
-        raise ServiceValidationError(
-            f"耗材库中不存在耗材 {consumable_id}"
+        raise _svc_error(
+            "consumable_not_found", consumable_id=consumable_id
         )
     return consumable, "manual"
 
@@ -122,7 +127,7 @@ def _link_stock_item(hass: HomeAssistant,
     """把库存项关联到耗材（写入 consumable_id 与 item_type）。"""
     stock = _find_stock_coordinator(hass)
     if stock is None:
-        raise ServiceValidationError("未配置库存条目，无法关联库存项")
+        raise _svc_error("stock_entry_missing_link")
     updated = False
     items: list[dict[str, Any]] = []
     for item in stock.items:
@@ -133,7 +138,7 @@ def _link_stock_item(hass: HomeAssistant,
             updated = True
         items.append(new_item)
     if not updated:
-        raise ServiceValidationError(f"未找到库存项 {item_id}")
+        raise _svc_error("stock_item_not_found", item_id=item_id)
     options = dict(stock.options)
     options[CONF_STOCK_ITEMS] = items
     hass.config_entries.async_update_entry(stock.entry, options=options)
@@ -144,7 +149,7 @@ async def async_bind_entity( hass: HomeAssistant, call: ServiceCall ) -> dict[st
     consumable_id = call.data.get("consumable_id")
     item_id = _coerce_item_id(hass, call.data.get("item"))
     if not entity_id:
-        raise ServiceValidationError("缺少 entity_id")
+        raise _svc_error("missing_entity_id")
     # 未手输耗材但选择了关联库存项 → 继承库存项已关联的 consumable_id
     inherited = False
     if not consumable_id and item_id:
@@ -246,15 +251,13 @@ async def async_unbind_entity(hass: HomeAssistant,
     """解除实体绑定的耗材：仅删除独立绑定层里的 entity_id↔consumable_id 映射。"""
     entity_id = call.data.get("entity_id")
     if not entity_id:
-        raise ServiceValidationError("缺少 entity_id")
+        raise _svc_error("missing_entity_id")
 
     # 仅从独立绑定层删除该实体的映射；不触碰任何类型条目的 options，
     removed_cid = bindings.get_binding(hass, entity_id)
     did = await bindings.async_remove_binding(hass, entity_id)
     if not did:
-        raise ServiceValidationError(
-            f"未找到实体 {entity_id} 的耗材绑定关系"
-        )
+        raise _svc_error("binding_not_found", entity_id=entity_id)
     return {
         "entity_id": entity_id,
         "unbound_from": (
@@ -274,27 +277,26 @@ async def async_add_consumable(hass: HomeAssistant,
     unit = str(call.data.get("unit") or "").strip()
     meta = call.data.get("meta") or {}
     if not (cons_type and model and name and unit):
-        raise ServiceValidationError(
-            "cons_type / model / name / unit 为必填字段"
-        )
+        raise _svc_error("add_consumable_missing_fields")
     if unit not in CONSUMABLE_UNITS:
-        raise ServiceValidationError(
-            f"非法 unit {unit!r}，须为标准单位键，"
-            f"支持：{', '.join(CONSUMABLE_UNITS)}"
+        raise _svc_error(
+            "invalid_unit", unit=unit, supported=", ".join(CONSUMABLE_UNITS)
         )
     if not isinstance(meta, dict):
-        raise ServiceValidationError("meta 必须是对象（可为空 {}）")
+        raise _svc_error("meta_not_object")
     library = await async_load_library(hass)
     if cons_type not in library.types:
-        raise ServiceValidationError(
-            f"未知耗材类型 {cons_type}，支持：{', '.join(library.types)}"
+        raise _svc_error(
+            "unknown_consumable_type",
+            consumable_type=cons_type,
+            supported=", ".join(library.types),
         )
     try:
         cid = await async_write_user_consumable(
             hass, cons_type, model, name, unit, meta
         )
     except LibraryError as err:
-        raise ServiceValidationError(str(err)) from err
+        raise _svc_error("user_library_write_failed", message=err) from err
     await _refresh_coordinator_libraries(hass)
     return {
         "consumable_id": cid,
@@ -319,33 +321,33 @@ async def async_add_type( hass: HomeAssistant, call: ServiceCall ) -> dict[str, 
     threshold_unit = str(call.data.get("default_threshold_unit") or "").strip()
 
     if not key:
-        raise ServiceValidationError("缺少必填字段 type_key")
+        raise _svc_error("missing_type_key")
     if not ID_PATTERN.match(key):
-        raise ServiceValidationError(
-            "type_key 仅允许小写字母、数字与下划线"
-        )
+        raise _svc_error("invalid_type_key")
     if not name:
-        raise ServiceValidationError("缺少必填字段 name")
+        raise _svc_error("missing_name")
     if threshold_type not in THRESHOLD_TYPES:
-        raise ServiceValidationError(
-            f"非法 default_threshold_type {threshold_type!r}，"
-            f"支持：{', '.join(THRESHOLD_TYPES)}"
+        raise _svc_error(
+            "invalid_threshold_type",
+            value=threshold_type,
+            supported=", ".join(THRESHOLD_TYPES),
         )
     if (
         not isinstance(threshold, (int, float))
         or isinstance(threshold, bool)
         or threshold < 0
     ):
-        raise ServiceValidationError("default_threshold 必须是非负数值")
+        raise _svc_error("invalid_threshold")
     if threshold_unit not in THRESHOLD_UNIT_OPTIONS:
-        raise ServiceValidationError(
-            f"非法 default_threshold_unit {threshold_unit!r}，"
-            f"支持：{', '.join(THRESHOLD_UNIT_OPTIONS)}"
+        raise _svc_error(
+            "invalid_threshold_unit",
+            value=threshold_unit,
+            supported=", ".join(THRESHOLD_UNIT_OPTIONS),
         )
     library = await async_load_library(hass)
     if key in library.types:
-        raise ServiceValidationError(
-            f"类型键 {key} 已存在（新建语义，禁止覆盖已有类型）"
+        raise _svc_error(
+            "type_key_exists", type_key=key
         )
     meta = {
         "name": name,
@@ -373,12 +375,12 @@ async def async_query_data(hass: HomeAssistant,
     """查询本集成的各类数据（必须指定 data_type，按数据类型支持不同过滤）。"""
     data_type = call.data.get("data_type")
     if not data_type:
-        raise ServiceValidationError(
-            "必须指定 data_type（数据种类），可选：" + ", ".join(_DATA_TYPES)
+        raise _svc_error(
+            "missing_data_type", supported=", ".join(_DATA_TYPES)
         )
     if data_type not in _DATA_TYPES:
-        raise ServiceValidationError(
-            f"未知 data_type {data_type!r}，支持：" + ", ".join(_DATA_TYPES)
+        raise _svc_error(
+            "unknown_data_type", value=data_type, supported=", ".join(_DATA_TYPES)
         )
     library = await async_load_library(hass)
     locale = hass.config.language
@@ -552,12 +554,12 @@ async def _adjust_stock(hass: HomeAssistant,
 ) -> dict[str, Any]:
     coord = _find_stock_coordinator(hass)
     if coord is None:
-        raise ServiceValidationError("未配置库存条目")
+        raise _svc_error("stock_entry_missing")
     item_id = _coerce_item_id(hass, call.data.get("item"))
     if not item_id:
-        raise ServiceValidationError("请选择库存项")
+        raise _svc_error("missing_stock_item")
     if not coord.item(item_id):
-        raise ServiceValidationError(f"未找到库存项 {item_id}")
+        raise _svc_error("stock_item_not_found", item_id=item_id)
     coord.async_add_quantity(item_id, delta)
     await coord.async_request_refresh()
     return {"item_id": item_id, "quantity": coord.quantity(item_id)}
