@@ -210,6 +210,9 @@ class ConsumableManagerConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["type_threshold"] = "invalid"
 
             if not errors:
+                # 先查重（unique_id=类型键）再写库：被 abort 时不留写库副作用
+                await self.async_set_unique_id(key)
+                self._abort_if_unique_id_configured()
                 await async_write_user_type(self.hass, key, {
                     "name": name,
                     "icon": icon,
@@ -217,8 +220,6 @@ class ConsumableManagerConfigFlow(ConfigFlow, domain=DOMAIN):
                     "default_threshold": threshold_val,
                     "default_threshold_unit": threshold_unit,
                 })
-                await self.async_set_unique_id(key)
-                self._abort_if_unique_id_configured()
                 return self.async_create_entry(
                     title=name, data={CONF_ENTRY_TYPE: key})
 
