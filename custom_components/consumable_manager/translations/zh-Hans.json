@@ -1,5 +1,73 @@
 {
   "title": "耗材管理器",
+  "exceptions": {
+    "add_consumable_missing_fields": {
+      "message": "cons_type / model / name / unit 为必填字段"
+    },
+    "binding_not_found": {
+      "message": "未找到实体 {entity_id} 的耗材绑定关系"
+    },
+    "consumable_not_found": {
+      "message": "耗材库中不存在耗材 {consumable_id}"
+    },
+    "invalid_threshold": {
+      "message": "default_threshold 必须是非负数值"
+    },
+    "invalid_threshold_type": {
+      "message": "非法 default_threshold_type {value}，支持：{supported}"
+    },
+    "invalid_threshold_unit": {
+      "message": "非法 default_threshold_unit {value}，支持：{supported}"
+    },
+    "invalid_type_key": {
+      "message": "type_key 仅允许小写字母、数字与下划线"
+    },
+    "invalid_unit": {
+      "message": "非法 unit {unit}，须为标准单位键，支持：{supported}"
+    },
+    "meta_not_object": {
+      "message": "meta 必须是对象"
+    },
+    "missing_consumable_id": {
+      "message": "未指定 consumable_id，请在绑定时显式选择耗材或关联一个库存项"
+    },
+    "missing_data_type": {
+      "message": "必须指定 data_type（数据种类），可选：{supported}"
+    },
+    "missing_entity_id": {
+      "message": "缺少 entity_id"
+    },
+    "missing_name": {
+      "message": "缺少必填字段 name"
+    },
+    "missing_stock_item": {
+      "message": "请选择库存项"
+    },
+    "missing_type_key": {
+      "message": "缺少必填字段 type_key"
+    },
+    "stock_entry_missing": {
+      "message": "未配置库存条目"
+    },
+    "stock_entry_missing_link": {
+      "message": "未配置库存条目，无法关联库存项"
+    },
+    "stock_item_not_found": {
+      "message": "未找到库存项 {item_id}"
+    },
+    "type_key_exists": {
+      "message": "类型键 {type_key} 已存在（新建语义，禁止覆盖已有类型）"
+    },
+    "unknown_consumable_type": {
+      "message": "未知耗材类型 {consumable_type}，支持：{supported}"
+    },
+    "unknown_data_type": {
+      "message": "未知 data_type {value}，支持：{supported}"
+    },
+    "user_library_write_failed": {
+      "message": "写入用户库失败：{message}"
+    }
+  },
   "config": {
     "step": {
       "user": {
