@@ -4,16 +4,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from math import isclose
-from typing import Any, Callable, Literal, TYPE_CHECKING
+from typing import Any, Callable, Literal
 from uuid import uuid4
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-
-if TYPE_CHECKING:
-    from .. import ConsumableManagerConfigEntry
 
 from ..const import (
     CONF_ENTRY_TYPE,
@@ -148,8 +145,7 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
     """协调器基类：条目访问、设备信息、待办读写。"""
 
     # HA 文档示例样式：声明 config_entry 的强类型（经构造参数传入）
-    if TYPE_CHECKING:
-        config_entry: ConsumableManagerConfigEntry  # noqa: F821
+    config_entry: ConsumableManagerConfigEntry
 
     def __init__(
         self,
@@ -475,3 +471,6 @@ class ConsumableManagerData:
     coordinator: BaseCoordinator
     entity_signature: tuple[str, ...] = ()
     notification_section: dict[str, Any] | None = None
+
+# 强类型条目别名（PEP 695 惰性求值）；包根 __init__ re-export 供全模块从包根导入
+type ConsumableManagerConfigEntry = ConfigEntry[ConsumableManagerData]

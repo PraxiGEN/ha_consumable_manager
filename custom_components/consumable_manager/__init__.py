@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv, event, translation
 from homeassistant.helpers.typing import ConfigType
@@ -16,12 +15,10 @@ from .const import (
 )
 from . import bindings
 from .coordinator import ConsumableManagerData, build_coordinator
+from .coordinator.base import ConsumableManagerConfigEntry
 from .notifications import async_flush_entry, async_scheduled_flush, scheduled_override
 from .services import async_setup_services
 from .user_library import async_load_library
-
-# 全集成统一的强类型条目别名（PEP 695），所有模块从本包导入
-type ConsumableManagerConfigEntry = ConfigEntry[ConsumableManagerData]
 
 # 仅支持界面配置（无 YAML 配置项），消除 hassfest CONFIG_SCHEMA 警告
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
