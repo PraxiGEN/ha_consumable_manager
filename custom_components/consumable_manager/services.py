@@ -13,18 +13,26 @@ from homeassistant.helpers.service import SupportsResponse
 
 from . import bindings
 from .const import (
-    DOMAIN, CONF_CONSUMABLE_ID, CONF_GROUP_ID,
-    CONF_GROUP_NAME, CONF_ITEM_ID, CONF_ITEM_NAME, CONF_ITEM_TYPE,
-    CONF_STOCK_ITEMS, CONSUMABLE_UNITS,
-    ENTRY_TYPE_STOCK, THRESHOLD_TYPES, THRESHOLD_UNIT_OPTIONS,
+    CONF_CONSUMABLE_ID,
+    CONF_GROUP_ID,
+    CONF_GROUP_NAME,
+    CONF_ITEM_ID,
+    CONF_ITEM_NAME,
+    CONF_ITEM_TYPE,
+    CONF_STOCK_ITEMS,
+    CONSUMABLE_UNITS,
+    DOMAIN,
+    ENTRY_TYPE_STOCK,
+    THRESHOLD_TYPES,
+    THRESHOLD_UNIT_OPTIONS,
 )
 from .coordinator import (
     ConsumableManagerData,
     ConsumableTypeCoordinator,
     StockCoordinator,
-    _find_stock_coordinator,
+    find_stock_coordinator,
 )
-from .library import ID_PATTERN, Consumable, Library, LibraryError
+from .library import Consumable, ID_PATTERN, Library, LibraryError
 from .user_library import (
     async_load_library,
     async_write_user_consumable,
@@ -125,7 +133,7 @@ def _link_stock_item(hass: HomeAssistant,
     consumable: Consumable,
 ) -> None:
     """把库存项关联到耗材（写入 consumable_id 与 item_type）。"""
-    stock = _find_stock_coordinator(hass)
+    stock = find_stock_coordinator(hass)
     if stock is None:
         raise _svc_error("stock_entry_missing_link")
     updated = False
@@ -153,7 +161,7 @@ async def async_bind_entity( hass: HomeAssistant, call: ServiceCall ) -> dict[st
     # 未手输耗材但选择了关联库存项 → 继承库存项已关联的 consumable_id
     inherited = False
     if not consumable_id and item_id:
-        stock = _find_stock_coordinator(hass)
+        stock = find_stock_coordinator(hass)
         if stock is not None:
             item = next(
                 (i for i in stock.items
@@ -197,7 +205,7 @@ async def _collect_bindings(
         consumable = library.get(consumable_id)
         filter_type = consumable.cons_type if consumable else None
     if item_id:
-        stock = _find_stock_coordinator(hass)
+        stock = find_stock_coordinator(hass)
         if stock is not None:
             for item in stock.items:
                 if item.get(CONF_ITEM_ID) == item_id:
@@ -552,7 +560,7 @@ async def _adjust_stock(hass: HomeAssistant,
     call: ServiceCall,
     delta: int,
 ) -> dict[str, Any]:
-    coord = _find_stock_coordinator(hass)
+    coord = find_stock_coordinator(hass)
     if coord is None:
         raise _svc_error("stock_entry_missing")
     item_id = _coerce_item_id(hass, call.data.get("item"))
