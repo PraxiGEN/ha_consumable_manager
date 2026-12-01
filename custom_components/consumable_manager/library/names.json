@@ -122,6 +122,14 @@
       "zh-Hans": "3M KJE400 全滤净滤网",
       "en": "3M KJE400 full-protection HEPA filter"
     },
+    "filter_ac_filter_antibacterial": {
+      "en": "Xiaomi air purifier filter antibacterial version",
+      "zh-Hans": "米家空气净化器滤芯（抗菌版）"
+    },
+    "filter_ac_m17_sc": {
+      "en": "Xiaomi Air Purifier 4 Lite filter",
+      "zh-Hans": "米家空气净化器4 Lite滤芯（抗菌版）"
+    },
     "filter_activated_carbon_bulk": {
       "zh-Hans": "散装活性炭粒（除味补充装）",
       "en": "Bulk activated carbon pellets refill"
@@ -282,6 +290,30 @@
       "zh-Hans": "惠普 GT52 青/洋红/黄 墨水套装（Smart Tank 系列）",
       "en": "HP GT52 CMY ink bottle set (Smart Tank)"
     },
+    "robot_vacuum_bc_6": {
+      "en": "Xiaomi Robot Vacuum 6 brush cover",
+      "zh-Hans": "Xiaomi 扫拖机器人 6 主刷罩"
+    },
+    "robot_vacuum_bc_g1": {
+      "en": "Mi Robot Vacuum-Mop G1 main brush cover",
+      "zh-Hans": "米家扫拖机器人G1 主刷罩"
+    },
+    "robot_vacuum_bc_s10": {
+      "en": "Xiaomi Robot Vacuum S10 brush cover",
+      "zh-Hans": "Xiaomi 扫拖机器人 S10 主刷罩"
+    },
+    "robot_vacuum_bc_s20": {
+      "en": "Xiaomi Robot Vacuum S20 brush cover",
+      "zh-Hans": "Xiaomi 扫拖机器人 S20 主刷罩"
+    },
+    "robot_vacuum_bc_x10p": {
+      "en": "Xiaomi Robot Vacuum X10+ brush cover",
+      "zh-Hans": "Xiaomi 扫拖机器人 X10+ 主刷罩"
+    },
+    "robot_vacuum_db_2ultra": {
+      "en": "Mi Robot Vacuum 2 Ultra disposable dust bag",
+      "zh-Hans": "小米扫拖机器人2 Ultra 一次性集尘袋"
+    },
     "robot_vacuum_dreame_cleaning_solution": {
       "zh-Hans": "追觅扫地机清洁液",
       "en": "Dreame robot vacuum cleaning solution"
@@ -342,9 +374,101 @@
       "zh-Hans": "扫地机滤网",
       "en": "Robot vacuum HEPA filter"
     },
+    "robot_vacuum_ft_car": {
+      "en": "Mi Car Vacuum filter (2-pack)",
+      "zh-Hans": "米家车用吸尘器滤芯（两支装）"
+    },
+    "robot_vacuum_ft_g1": {
+      "en": "Mi Robot Vacuum-Mop G1 dust bin filter",
+      "zh-Hans": "米家扫拖机器人G1 集尘盒滤网"
+    },
+    "robot_vacuum_ft_g9g10": {
+      "en": "Xiaomi Vacuum G9 Plus/G10 Plus filter set",
+      "zh-Hans": "Xiaomi 无线吸尘器 G9 Plus/G10 Plus 滤芯套装"
+    },
+    "robot_vacuum_ft_mite": {
+      "en": "Xiaomi Dust Mite Vacuum filter (2-pack)",
+      "zh-Hans": "Xiaomi 除螨机滤芯（两支装）"
+    },
+    "robot_vacuum_ft_mite2pro": {
+      "en": "Xiaomi Dust Mite Vacuum 2 Pro filter (2-pack)",
+      "zh-Hans": "Xiaomi 除螨机2 Pro滤芯（两支装）"
+    },
+    "robot_vacuum_ft_mitepro": {
+      "en": "Xiaomi Dust Mite Vacuum Pro filter (2-pack)",
+      "zh-Hans": "Xiaomi 除螨机Pro滤芯（两只装）"
+    },
+    "robot_vacuum_ft_p30": {
+      "en": "Xiaomi Vacuum P30 filter set",
+      "zh-Hans": "Xiaomi 无线吸尘器 P30 滤芯套装"
+    },
+    "robot_vacuum_ft_s10": {
+      "en": "Xiaomi Robot Vacuum S10 dust bin filter",
+      "zh-Hans": "Xiaomi 扫拖机器人 S10 尘盒滤网"
+    },
+    "robot_vacuum_ft_vac4": {
+      "en": "Mi Cordless Vacuum 4 filter set",
+      "zh-Hans": "米家无线吸尘器4 滤芯套装"
+    },
+    "robot_vacuum_ft_vac4c": {
+      "en": "Mi Cordless Vacuum 4C filter set",
+      "zh-Hans": "米家无线吸尘器4C 滤芯套装"
+    },
+    "robot_vacuum_ft_vac4pro": {
+      "en": "Mi Cordless Vacuum 4 Pro/4 Max filter set",
+      "zh-Hans": "米家无线吸尘器4 Pro/4 Max 滤芯套装"
+    },
+    "robot_vacuum_ft_vacmini": {
+      "en": "Mi Cordless Vacuum mini filter (2-pack)",
+      "zh-Hans": "米家无线吸尘器mini 滤芯（两个装）"
+    },
+    "robot_vacuum_ft_w10pro": {
+      "en": "Xiaomi Wet Dry Vacuum W10 Pro filter (2-pack)",
+      "zh-Hans": "Xiaomi 无线洗地机 W10 Pro 滤芯（两只装）"
+    },
     "robot_vacuum_main_brush": {
       "zh-Hans": "扫地机主刷",
       "en": "Robot vacuum main brush"
+    },
+    "robot_vacuum_mb_g1": {
+      "en": "Mi Robot Vacuum-Mop G1 main brush",
+      "zh-Hans": "米家扫拖机器人G1 主刷"
+    },
+    "robot_vacuum_mb_s10": {
+      "en": "Xiaomi Robot Vacuum S10 main brush",
+      "zh-Hans": "Xiaomi 扫拖机器人 S10 主刷"
+    },
+    "robot_vacuum_mc_6_roller": {
+      "en": "Xiaomi Robot Vacuum 6 roller mop pad",
+      "zh-Hans": "Xiaomi 扫拖机器人 6 滚筒拖布"
+    },
+    "robot_vacuum_mc_6max_corner": {
+      "en": "Xiaomi Robot Vacuum 6 Max corner mop pad",
+      "zh-Hans": "Xiaomi 扫拖机器人 6 Max 边角清洁拖布"
+    },
+    "robot_vacuum_mc_6pro_roller": {
+      "en": "Xiaomi Robot Vacuum 6 Max/6 Pro roller mop pad",
+      "zh-Hans": "Xiaomi 扫拖机器人 6 Max/6 Pro 滚筒拖布"
+    },
+    "robot_vacuum_mc_g1": {
+      "en": "Mi Robot Vacuum-Mop G1 mop pad",
+      "zh-Hans": "米家扫拖机器人G1 拖布"
+    },
+    "robot_vacuum_mc_s10": {
+      "en": "Xiaomi Robot Vacuum S10 mop pad",
+      "zh-Hans": "Xiaomi 扫拖机器人 S10 拖布"
+    },
+    "robot_vacuum_mc_s20": {
+      "en": "Xiaomi Robot Vacuum S20 mop pad",
+      "zh-Hans": "Xiaomi 扫拖机器人 S20 拖布"
+    },
+    "robot_vacuum_mc_x10p": {
+      "en": "Xiaomi Robot Vacuum X10+ mop pad",
+      "zh-Hans": "Xiaomi 扫拖机器人 X10+ 拖布"
+    },
+    "robot_vacuum_mcd_g1": {
+      "en": "Mi Robot Vacuum-Mop G1 disposable mop pad",
+      "zh-Hans": "米家扫拖机器人G1 一次性拖布"
     },
     "robot_vacuum_mop": {
       "zh-Hans": "扫地机拖布",
@@ -398,6 +522,26 @@
       "zh-Hans": "石头扫地机 6 爪边刷 G10",
       "en": "Roborock robot vacuum 6-claw side brush G10"
     },
+    "robot_vacuum_sb_6": {
+      "en": "Xiaomi Robot Vacuum 6/6 Pro/6 Max side brush",
+      "zh-Hans": "Xiaomi 扫拖机器人 6 Max/6 Pro/6 边刷"
+    },
+    "robot_vacuum_sb_h40": {
+      "en": "Xiaomi Robot Vacuum H40/S40 anti-tangle side brush",
+      "zh-Hans": "Xiaomi 扫拖机器人 H40/S40/S40 Pro/5/5 Pro 防缠绕边刷"
+    },
+    "robot_vacuum_sb_s10": {
+      "en": "Xiaomi Robot Vacuum S10 side brush",
+      "zh-Hans": "Xiaomi 扫拖机器人 S10 边刷"
+    },
+    "robot_vacuum_sb_s20": {
+      "en": "Xiaomi Robot Vacuum S20 side brush",
+      "zh-Hans": "Xiaomi 扫拖机器人 S20 防缠绕边刷"
+    },
+    "robot_vacuum_sb_s60": {
+      "en": "Xiaomi Robot Vacuum S60/S60+ anti-tangle side brush",
+      "zh-Hans": "Xiaomi 扫拖机器人 S60+/S60 防缠绕边刷"
+    },
     "robot_vacuum_side_brush": {
       "zh-Hans": "扫地机边刷",
       "en": "Robot vacuum side brush"
@@ -422,6 +566,10 @@
       "zh-Hans": "米家扫地机 5 爪边刷 S5/S6",
       "en": "Xiaomi Mi robot vacuum 5-claw side brush"
     },
+    "water_purifier_cb2_xy1": {
+      "en": "Xiaomi No.2 pre-carbon filter",
+      "zh-Hans": "米家净水器2号前置活性炭滤芯"
+    },
     "water_purifier_compound_pp_cto": {
       "zh-Hans": "净水器 PP棉+CTO 复合滤芯",
       "en": "Water purifier compound PP+CTO filter"
@@ -434,6 +582,10 @@
       "zh-Hans": "净水器管道消毒清洁剂（食品级）",
       "en": "Water purifier pipeline disinfectant cleaner (food-grade)"
     },
+    "water_purifier_mc5_desktop": {
+      "en": "Xiaomi desktop water dispenser No.5 MC filter",
+      "zh-Hans": "米家台式净饮机5号滤芯（MC）"
+    },
     "water_purifier_post_carbon": {
       "zh-Hans": "净水器后置活性炭滤芯",
       "en": "Xiaomi water purifier post-carbon filter"
@@ -441,6 +593,46 @@
     "water_purifier_pp": {
       "zh-Hans": "净水器 PP 棉滤芯",
       "en": "PP sediment filter cartridge"
+    },
+    "water_purifier_pp1_mr452a": {
+      "en": "Xiaomi No.1 PP sediment filter",
+      "zh-Hans": "米家净水器1号PP棉滤芯"
+    },
+    "water_purifier_pp3_400g": {
+      "en": "Xiaomi No.3 filter for 400G",
+      "zh-Hans": "米家净水器3号滤芯（400G）"
+    },
+    "water_purifier_pp5_600g": {
+      "en": "Xiaomi No.5 filter for 600G",
+      "zh-Hans": "米家净水器5号滤芯（600G）"
+    },
+    "water_purifier_ppc1": {
+      "en": "Xiaomi PPC1 composite filter (RFID)",
+      "zh-Hans": "米家台式净饮机PPC1复合滤芯（RFID版）"
+    },
+    "water_purifier_ppc3_ro4_800g": {
+      "en": "Xiaomi PPC3/RO4 filter set for 800G",
+      "zh-Hans": "米家净水器800G复合滤芯PPC3+反渗透滤芯RO4"
+    },
+    "water_purifier_ppc5": {
+      "en": "Xiaomi PPC5 composite filter (No.6)",
+      "zh-Hans": "米家净水器PPC5复合滤芯（6号）"
+    },
+    "water_purifier_ppc_13_n1_800g": {
+      "en": "Xiaomi No.13 PPC filter",
+      "zh-Hans": "米家净水器13号滤芯（PPC）"
+    },
+    "water_purifier_ppc_21": {
+      "en": "Xiaomi No.21 mineralized PPC filter",
+      "zh-Hans": "米家净水器21号滤芯（矿化PPC）"
+    },
+    "water_purifier_ppc_23": {
+      "en": "Xiaomi No.23 PPC filter",
+      "zh-Hans": "米家净水器23号滤芯（PPC）"
+    },
+    "water_purifier_ppc_25": {
+      "en": "Xiaomi No.25 PPC filter",
+      "zh-Hans": "米家净水器25号滤芯（PPC）"
     },
     "water_purifier_pre_carbon": {
       "zh-Hans": "净水器前置活性炭滤芯",
@@ -450,9 +642,37 @@
       "zh-Hans": "净水器 RO 反渗透膜",
       "en": "RO reverse osmosis membrane"
     },
+    "water_purifier_ro1_1200g_8": {
+      "en": "Xiaomi 1200G RO1 filter (No.8)",
+      "zh-Hans": "米家净水器1200G反渗透滤芯RO1（8号滤芯）"
+    },
+    "water_purifier_ro1_1600g_9": {
+      "en": "Xiaomi 1600G RO1 filter (No.9)",
+      "zh-Hans": "米家净水器1600G反渗透滤芯RO1（9号滤芯）"
+    },
+    "water_purifier_ro_14_n1_800g": {
+      "en": "Xiaomi No.14 RO filter",
+      "zh-Hans": "米家净水器14号滤芯（RO）"
+    },
+    "water_purifier_ro_19_1200g": {
+      "en": "Xiaomi No.19 RO filter",
+      "zh-Hans": "米家净水器19号滤芯（RO）"
+    },
+    "water_purifier_ro_20_1600g": {
+      "en": "Xiaomi No.20 RO filter",
+      "zh-Hans": "米家净水器20号滤芯（RO）"
+    },
+    "water_purifier_ro_24": {
+      "en": "Xiaomi No.24 RO filter",
+      "zh-Hans": "米家净水器24号滤芯（RO）"
+    },
     "water_purifier_ro_400g_general": {
       "zh-Hans": "通用 RO 反渗透膜 400G（1812-400）",
       "en": "General 400GPD RO membrane (1812-400)"
+    },
+    "water_purifier_ro_500g": {
+      "en": "Xiaomi 500G enhanced RO filter",
+      "zh-Hans": "米家净水器500G增强版RO滤芯"
     },
     "water_purifier_ro_600g_general": {
       "zh-Hans": "通用 RO 反渗透膜 600G 大流量（3012-600）",
