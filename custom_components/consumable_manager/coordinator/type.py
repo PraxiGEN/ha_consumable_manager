@@ -15,19 +15,49 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util.dt import as_local
 
 from ..const import (
-    CONF_LAST_REPLACED, CONF_ADDED_AT, CONF_BINDING_GROUPS, CONF_GROUP_ID,
-    CONF_GROUP_KIND, CONF_GROUP_NAME, GROUP_KIND_CUSTOM, CONF_SOURCE_ENTITIES,
-    CONF_ENTITY_REGEX, CONF_THRESHOLD, CONF_THRESHOLD_OPERATOR, CONF_THRESHOLD_TYPE,
-    CONF_THRESHOLD_UNIT, DEFAULT_THRESHOLD, DEFAULT_THRESHOLD_TYPE, DEFAULT_THRESHOLD_UNIT,
-    CONF_LIFESPAN, CONF_LIFESPAN_UNIT, custom_consumable_entity_id,
-    NOTIFY_STYLE_VALUE, NOTIFY_TEXT_CONSUMABLES, NOTIFY_TEXT_DESC_AREA, NOTIFY_TEXT_DESC_DEVICE,
-    NOTIFY_TEXT_DESC_ENTITY, NOTIFY_TEXT_DESC_SPECS, NOTIFY_TEXT_LAST_REPLACED, NOTIFY_TEXT_REPLACE_NEEDED,
-    NOTIFY_TEXT_UNKNOWN, OPERATOR_LESS_THAN, REPLACE_CONFIRM_RATIO,
-    THRESHOLD_DEFAULT_OPERATOR, THRESHOLD_TYPE_LIFETIME_PERCENT,
+    CONF_ADDED_AT,
+    CONF_BINDING_GROUPS,
+    CONF_ENTITY_REGEX,
+    CONF_GROUP_ID,
+    CONF_GROUP_KIND,
+    CONF_GROUP_NAME,
+    CONF_LAST_REPLACED,
+    CONF_LIFESPAN,
+    CONF_LIFESPAN_UNIT,
+    CONF_SOURCE_ENTITIES,
+    CONF_THRESHOLD,
+    CONF_THRESHOLD_OPERATOR,
+    CONF_THRESHOLD_TYPE,
+    CONF_THRESHOLD_UNIT,
+    DEFAULT_THRESHOLD,
+    DEFAULT_THRESHOLD_TYPE,
+    DEFAULT_THRESHOLD_UNIT,
+    GROUP_KIND_CUSTOM,
+    NOTIFY_STYLE_VALUE,
+    NOTIFY_TEXT_CONSUMABLES,
+    NOTIFY_TEXT_DESC_AREA,
+    NOTIFY_TEXT_DESC_DEVICE,
+    NOTIFY_TEXT_DESC_ENTITY,
+    NOTIFY_TEXT_DESC_SPECS,
+    NOTIFY_TEXT_LAST_REPLACED,
+    NOTIFY_TEXT_REPLACE_NEEDED,
+    NOTIFY_TEXT_UNKNOWN,
+    OPERATOR_LESS_THAN,
+    REPLACE_CONFIRM_RATIO,
+    STATE_OK,
+    STATE_REPLACE_NEEDED,
+    THRESHOLD_DEFAULT_OPERATOR,
+    THRESHOLD_TYPE_LIFETIME_PERCENT,
     THRESHOLD_TYPE_REMAINING_TIME,
-    THRESHOLD_TYPE_USED_TIME, TIME_UNIT_TO_HOURS, TODO_KIND_REPLACE,
-    STATE_OK, STATE_REPLACE_NEEDED, TODO_STATUS_NEEDS_ACTION, TODO_STATUS_COMPLETED, TIME_UOM_TO_HOURS,
-    UNIT_DAYS, resolve_unit,
+    THRESHOLD_TYPE_USED_TIME,
+    TIME_UNIT_TO_HOURS,
+    TIME_UOM_TO_HOURS,
+    TODO_KIND_REPLACE,
+    TODO_STATUS_COMPLETED,
+    TODO_STATUS_NEEDS_ACTION,
+    UNIT_DAYS,
+    custom_consumable_entity_id,
+    resolve_unit,
 )
 
 from .. import bindings
@@ -35,7 +65,7 @@ from ..library import Library, TypeMeta
 from .base import (
     BaseCoordinator, TriggeredSet, _to_float, evaluate_threshold,
 )
-from .stock import _find_stock_coordinator
+from .stock import find_stock_coordinator
 
 class ConsumableTypeCoordinator(BaseCoordinator):
     """耗材类型条目协调器：绑定实体 + 阈值提醒。"""
@@ -658,7 +688,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             or snapshot.get("device_name")
             or entity_id
         )
-        return f"{display} {self._notify_text(NOTIFY_TEXT_REPLACE_NEEDED)}"
+        return f"{display} {self.notify_text(NOTIFY_TEXT_REPLACE_NEEDED)}"
 
     def _replace_description(self, entity_id: str | None = None) -> str | None:
         """更换待办描述（单实体）：区域/设备/实体/耗材/规格；未绑定耗材显示"""
@@ -687,7 +717,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
                 lines.append(
                     self._md_kv(
                         NOTIFY_TEXT_CONSUMABLES,
-                        self._notify_text(NOTIFY_TEXT_UNKNOWN),
+                        self.notify_text(NOTIFY_TEXT_UNKNOWN),
                     )
                 )
             if specs:
@@ -713,7 +743,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             else:
                 label = self._md_kv(
                     NOTIFY_TEXT_CONSUMABLES,
-                    self._notify_text(NOTIFY_TEXT_UNKNOWN),
+                    self.notify_text(NOTIFY_TEXT_UNKNOWN),
                 )
             parts.append(label)
         if last := self._last_replaced_label():
@@ -782,7 +812,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         if uid and entity_id and uid in self._todos:
             self._todos[uid]["description"] = self._replace_description(entity_id)
         # 联动扣减：库存条目中与该耗材类型绑定的库存项各 -1
-        stock = _find_stock_coordinator(self.hass)
+        stock = find_stock_coordinator(self.hass)
         if stock is not None:
             for item_id in stock.items_for_type(self.cons_type):
                 stock.async_add_quantity(item_id, -1)
@@ -860,7 +890,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
 
     # ---- 通知（基于触发集合差集，不再读 alert_status 单 bit）----
     @callback
-    def async_subscribe(self) -> Callable[[], None] | None:
+    def subscribe(self) -> Callable[[], None] | None:
         """订阅绑定实体状态变化，即时刷新（手动改值即时检测跳变通知）。"""
         custom_ids = {
             self._custom_entity_id(g)
@@ -881,7 +911,10 @@ class ConsumableTypeCoordinator(BaseCoordinator):
     @callback
     def _on_state_change(self, event: Any) -> None:
         """绑定实体状态变化 → 请求刷新（触发差集管线：评估 → diff → 待办/通知）。"""
-        self.hass.async_create_task(self.async_request_refresh())
+        # entry.async_create_task：任务随条目卸载自动取消
+        self.config_entry.async_create_task(
+            self.hass, self.async_request_refresh()
+        )
 
     def triggered_pairs(self) -> list[tuple[str, str, str]]:
         """越过阈值实体的 (显示名, 状态值, 单位)；显示名取快照或实体名。"""
@@ -916,6 +949,6 @@ class ConsumableTypeCoordinator(BaseCoordinator):
                 lines.append(f"{display} {value}{unit}")
             else:
                 lines.append(
-                    f"{display} {self._notify_text(NOTIFY_TEXT_REPLACE_NEEDED)}"
+                    f"{display} {self.notify_text(NOTIFY_TEXT_REPLACE_NEEDED)}"
                 )
         return "\n".join(lines) or self.title
