@@ -201,7 +201,7 @@ async def test_group_trigger_generates_todos(hass, monkeypatch) -> None:
         return _unsub
     monkeypatch.setattr(
         type_mod, "async_track_state_change_event", _fake_track)
-    unsub = coord.async_subscribe()
+    unsub = coord.subscribe()
     check("群组订阅含展开成员",
           set(captured["entities"]) == {"group.sensors", "sensor.a", "sensor.b"})
     if unsub is not None:
