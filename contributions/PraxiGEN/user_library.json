@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "consumables": [
+    {
+      "id": "battery_cr1025",
+      "type": "battery",
+      "model": "CR1025",
+      "name": {
+        "en": "Button cell CR1025",
+        "zh-Hans": "纽扣电池 CR1025"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "10mm x 2.5mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr1216",
+      "type": "battery",
+      "model": "CR1216",
+      "name": {
+        "en": "Button cell CR1216",
+        "zh-Hans": "纽扣电池 CR1216"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "12mm x 1.6mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr1220",
+      "type": "battery",
+      "model": "CR1220",
+      "name": {
+        "en": "Button cell CR1220",
+        "zh-Hans": "纽扣电池 CR1220"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "12mm x 2.0mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr1225",
+      "type": "battery",
+      "model": "CR1225",
+      "name": {
+        "en": "Button cell CR1225",
+        "zh-Hans": "纽扣电池 CR1225"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "12mm x 2.5mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr1616",
+      "type": "battery",
+      "model": "CR1616",
+      "name": {
+        "en": "Button cell CR1616",
+        "zh-Hans": "纽扣电池 CR1616"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "16mm x 1.6mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr2330",
+      "type": "battery",
+      "model": "CR2330",
+      "name": {
+        "en": "Button cell CR2330",
+        "zh-Hans": "纽扣电池 CR2330"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "23mm x 3.0mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr2354",
+      "type": "battery",
+      "model": "CR2354",
+      "name": {
+        "en": "Button cell CR2354",
+        "zh-Hans": "纽扣电池 CR2354"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "23mm x 5.4mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr3032",
+      "type": "battery",
+      "model": "CR3032",
+      "name": {
+        "en": "Button cell CR3032",
+        "zh-Hans": "纽扣电池 CR3032"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "30mm x 3.2mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr927",
+      "type": "battery",
+      "model": "CR927",
+      "name": {
+        "en": "Button cell CR927",
+        "zh-Hans": "纽扣电池 CR927"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "9mm x 2.7mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_lr43",
+      "type": "battery",
+      "model": "LR43",
+      "name": {
+        "en": "Button cell LR43",
+        "zh-Hans": "纽扣电池 LR43"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "11.6mm x 3.8mm",
+        "voltage": 1.5,
+        "chemistry": "Alkaline"
+      }
+    },
+    {
+      "id": "battery_lr54",
+      "type": "battery",
+      "model": "LR54",
+      "name": {
+        "en": "Button cell LR54",
+        "zh-Hans": "纽扣电池 LR54"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "11mm x 3.1mm",
+        "voltage": 1.5,
+        "chemistry": "Alkaline"
+      }
+    },
+    {
+      "id": "battery_lr626",
+      "type": "battery",
+      "model": "LR626",
+      "name": {
+        "en": "Button cell LR626",
+        "zh-Hans": "纽扣电池 LR626"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "6.8mm x 2.6mm",
+        "voltage": 1.5,
+        "chemistry": "Alkaline"
+      }
+    },
+    {
+      "id": "battery_sr920sw",
+      "type": "battery",
+      "model": "SR920SW",
+      "name": {
+        "en": "Button cell SR920SW",
+        "zh-Hans": "纽扣电池 SR920SW"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "9.5mm x 2.1mm",
+        "voltage": 1.55,
+        "chemistry": "Silver oxide"
+      }
+    },
+    {
+      "id": "battery_sr936sw",
+      "type": "battery",
+      "model": "SR936SW",
+      "name": {
+        "en": "Button cell SR936SW",
+        "zh-Hans": "纽扣电池 SR936SW"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "9.5mm x 3.6mm",
+        "voltage": 1.55,
+        "chemistry": "Silver oxide"
+      }
+    },
+    {
+      "id": "battery_sr927sw",
+      "type": "battery",
+      "model": "SR927SW",
+      "name": {
+        "en": "Button cell SR927SW",
+        "zh-Hans": "纽扣电池 SR927SW"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "9.5mm x 2.7mm",
+        "voltage": 1.55,
+        "chemistry": "Silver oxide"
+      }
+    },
+    {
+      "id": "battery_sr1120sw",
+      "type": "battery",
+      "model": "SR1120SW",
+      "name": {
+        "en": "Button cell SR1120SW",
+        "zh-Hans": "纽扣电池 SR1120SW"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "11mm x 2.1mm",
+        "voltage": 1.55,
+        "chemistry": "Silver oxide"
+      }
+    },
+    {
+      "id": "battery_sr1130sw",
+      "type": "battery",
+      "model": "SR1130SW",
+      "name": {
+        "en": "Button cell SR1130SW",
+        "zh-Hans": "纽扣电池 SR1130SW"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "11mm x 3.1mm",
+        "voltage": 1.55,
+        "chemistry": "Silver oxide"
+      }
+    },
+    {
+      "id": "battery_sr1216sw",
+      "type": "battery",
+      "model": "SR1216SW",
+      "name": {
+        "en": "Button cell SR1216SW",
+        "zh-Hans": "纽扣电池 SR1216SW"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "12mm x 1.6mm",
+        "voltage": 1.55,
+        "chemistry": "Silver oxide"
+      }
+    },
+    {
+      "id": "battery_cr2",
+      "type": "battery",
+      "model": "CR2",
+      "name": {
+        "en": "CR2 battery",
+        "zh-Hans": "CR2 电池"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "15.6mm x 27mm",
+        "voltage": 3,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_2cr5",
+      "type": "battery",
+      "model": "2CR5",
+      "name": {
+        "en": "2CR5 6V battery",
+        "zh-Hans": "2CR5 6V 电池"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "45mm x 17mm x 13mm",
+        "voltage": 6,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_cr_p2",
+      "type": "battery",
+      "model": "CR-P2",
+      "name": {
+        "en": "CR-P2 6V battery",
+        "zh-Hans": "CR-P2 6V 电池"
+      },
+      "unit": "grain",
+      "meta": {
+        "size": "36mm x 20mm x 14mm",
+        "voltage": 6,
+        "chemistry": "Li-Mn"
+      }
+    },
+    {
+      "id": "battery_a27",
+      "type": "battery",
+      "model": "A27",
+      "name": {
+        "en": "A27 12V battery",
+        "zh-Hans": "A27 12V 电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "28mm x 8mm",
+        "voltage": 12,
+        "chemistry": "Alkaline"
+      }
+    },
+    {
+      "id": "battery_4lr44",
+      "type": "battery",
+      "model": "4LR44",
+      "name": {
+        "en": "4LR44 6V battery",
+        "zh-Hans": "4LR44 6V 电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "13mm x 25mm",
+        "voltage": 6,
+        "chemistry": "Alkaline"
+      }
+    },
+    {
+      "id": "battery_10440",
+      "type": "battery",
+      "model": "10440",
+      "name": {
+        "en": "10440 Li-ion battery",
+        "zh-Hans": "10440 锂离子电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "10mm x 44mm",
+        "voltage": 3.7,
+        "chemistry": "Li-ion"
+      }
+    },
+    {
+      "id": "battery_14500",
+      "type": "battery",
+      "model": "14500",
+      "name": {
+        "en": "14500 Li-ion battery",
+        "zh-Hans": "14500 锂离子电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "14mm x 50mm",
+        "voltage": 3.7,
+        "chemistry": "Li-ion"
+      }
+    },
+    {
+      "id": "battery_16340",
+      "type": "battery",
+      "model": "16340",
+      "name": {
+        "en": "16340 Li-ion battery",
+        "zh-Hans": "16340 锂离子电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "16mm x 34mm",
+        "voltage": 3.7,
+        "chemistry": "Li-ion"
+      }
+    },
+    {
+      "id": "battery_18650",
+      "type": "battery",
+      "model": "18650",
+      "name": {
+        "en": "18650 Li-ion battery",
+        "zh-Hans": "18650 锂离子电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "18mm x 65mm",
+        "voltage": 3.7,
+        "chemistry": "Li-ion"
+      }
+    },
+    {
+      "id": "battery_20700",
+      "type": "battery",
+      "model": "20700",
+      "name": {
+        "en": "20700 Li-ion battery",
+        "zh-Hans": "20700 锂离子电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "20mm x 70mm",
+        "voltage": 3.7,
+        "chemistry": "Li-ion"
+      }
+    },
+    {
+      "id": "battery_21700",
+      "type": "battery",
+      "model": "21700",
+      "name": {
+        "en": "21700 Li-ion battery",
+        "zh-Hans": "21700 锂离子电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "21mm x 70mm",
+        "voltage": 3.7,
+        "chemistry": "Li-ion"
+      }
+    },
+    {
+      "id": "battery_26650",
+      "type": "battery",
+      "model": "26650",
+      "name": {
+        "en": "26650 Li-ion battery",
+        "zh-Hans": "26650 锂离子电池"
+      },
+      "unit": "cell",
+      "meta": {
+        "size": "26mm x 65mm",
+        "voltage": 3.7,
+        "chemistry": "Li-ion"
+      }
+    }
+  ]
+}
