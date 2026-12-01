@@ -26,18 +26,18 @@ from .const import (
     GROUP_KIND_CUSTOM,
     NOTIFY_TEXT_DATA_SUFFIX,
     NOTIFY_TEXT_UNKNOWN,
-    resolve_unit,
     UNIT_DAYS,
     UNIT_HOURS,
     UNIT_MINUTES,
     custom_consumable_entity_id,
+    resolve_unit,
 )
 from .coordinator import (
+    ConsumableTypeCoordinator,
     REPLACE_STATES,
     STATE_LOW_STOCK,
     STATE_OK,
     STOCK_STATES,
-    ConsumableTypeCoordinator,
     StockCoordinator,
 )
 from .user_library import async_load_library
@@ -58,7 +58,7 @@ _LIFESPAN_UNIT_TO_UOM: dict[str, str] = {
 
 def _data_sensor_name(coordinator, group: dict[str, Any]) -> str:
     """数据传感器名 = 分组名 + 数据后缀（标签表本地化）。"""
-    suffix = coordinator._labels.get(NOTIFY_TEXT_DATA_SUFFIX, "")
+    suffix = coordinator.labels.get(NOTIFY_TEXT_DATA_SUFFIX, "")
     base = group.get(CONF_GROUP_NAME) or group.get(CONF_GROUP_ID, "default")
     if not suffix:
         return str(base)
@@ -150,7 +150,7 @@ class StockItemSensor(CoordinatorEntity[StockCoordinator], SensorEntity):
         unit = self.entity_description.native_unit_of_measurement
         if unit is None:
             return None
-        return resolve_unit(unit, self.coordinator._labels)
+        return resolve_unit(unit, self.coordinator.labels)
 
 class StockStatusSensor(CoordinatorEntity[StockCoordinator], SensorEntity):
     """库存汇总实体：主状态 = 正常 / 库存不足（枚举）。"""
@@ -271,7 +271,7 @@ class GroupDataSensor(
             )
             bound.append(
                 f"{name} {raw}" if raw is not None else
-                f"{name} {self.coordinator._notify_text(NOTIFY_TEXT_UNKNOWN)}"
+                f"{name} {self.coordinator.notify_text(NOTIFY_TEXT_UNKNOWN)}"
             )
         return {
             "group": data.get("group"),
@@ -315,7 +315,7 @@ class CustomConsumableSensor(
         return _LIFESPAN_UNIT_TO_UOM.get(unit, "d")
 
     @property
-    def device_class(self) -> str | None:
+    def device_class(self) -> SensorDeviceClass | None:
         return SensorDeviceClass.DURATION
 
     @property
@@ -330,6 +330,10 @@ class CustomConsumableSensor(
             "consumable_type": self.coordinator.cons_type,
             "kind": GROUP_KIND_CUSTOM,
         }
+
+
+# coordinator 驱动的只读平台：并发加载无收益，显式禁用实体并发（HA Silver 级建议）
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
