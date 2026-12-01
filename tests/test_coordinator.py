@@ -15,7 +15,6 @@ from consumable_manager.coordinator import (
     ConsumableTypeCoordinator,
     StockCoordinator,
     evaluate_threshold,
-
 )
 
 from consumable_manager.sensor import (
@@ -25,12 +24,10 @@ from consumable_manager.sensor import (
     StockItemSensor,
     StockStatusSensor,
     build_item_description,
-
 )
 
 from consumable_manager.todo import (
     ConsumableTodoListEntity,
-
 )
 
 from consumable_manager.const import (
@@ -59,10 +56,9 @@ from consumable_manager.const import (
     UNIT_DAYS,
     UNIT_HOURS,
     UNIT_MINUTES,
-
 )
 
-# ---- 用例 ----
+
 def test_evaluate_threshold() -> None:
     cases = [
         (THRESHOLD_TYPE_LIFETIME_PERCENT, 20, OPERATOR_LESS_THAN, [15.0], None, True),
@@ -85,7 +81,7 @@ def test_evaluate_threshold() -> None:
         check(f"评估 {tt}/{thr}/{op}/{vals}/{unit} \u2192 {expected}",
               got == expected)
 
-# ---- 库存协调器 ----
+# 库存协调器
 async def test_stock_coordinator(hass, monkeypatch) -> None:
     item_a = {
         CONF_ITEM_ID: "a", CONF_ITEM_NAME: "电池", CONF_ITEM_TYPE: "battery",
@@ -167,7 +163,7 @@ async def test_stock_coordinator(hass, monkeypatch) -> None:
     await coord.async_config_entry_first_refresh()
     check("首次刷新可用", coord.stock_status == STATE_OK)
 
-# ---- 耗材类型协调器（含 mark_replaced 联动扣库存）----
+# 耗材类型协调器（含 mark_replaced 联动扣库存）
 async def test_consumable_type_coordinator(hass, monkeypatch) -> None:
     type_entry = make_entry(
         "bat1", "电池", {CONF_ENTRY_TYPE: "battery"},
@@ -353,7 +349,7 @@ async def test_todo_title_friendly_name_priority(hass, monkeypatch) -> None:
     desc = by_eid["sensor.lumi_motion"].get("description") or ""
     check("描述设备行用 friendly_name", "书房人体传感器" in desc)
 
-# ---- 实体 ----
+# 实体
 async def test_entities(hass, monkeypatch) -> None:
     item = {
         CONF_ITEM_ID: "a", CONF_ITEM_NAME: "电池", CONF_ITEM_TYPE: "battery",
