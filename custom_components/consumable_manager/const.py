@@ -1,4 +1,5 @@
 """耗材管理器 常量平台。"""
+from __future__ import annotations
 
 import logging
 import re
