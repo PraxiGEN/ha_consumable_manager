@@ -11,7 +11,7 @@ def check(desc: str, cond: bool) -> None:
     """离线 harness 的 check(desc, cond) 断言 → pytest assert。"""
     assert cond, desc
 
-# ---- 用例 ----
+
 def test_translations() -> None:
     """翻译文件必须包含实体属性的翻译键（属性名 + 枚举属性值）。"""
     base = INTEGRATION / "translations"
