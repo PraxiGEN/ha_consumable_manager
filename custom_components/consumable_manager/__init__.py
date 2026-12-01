@@ -9,18 +9,14 @@ from homeassistant.helpers import config_validation as cv, event, translation
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
-    DOMAIN, LOGGER, NOTIFY_DEFAULT_SCHEDULE_TIME, PLATFORMS,
-    CONF_ENTRY_TYPE, CONF_NOTIFICATION, CONF_NOTIFY_MODE,
-    CONF_NOTIFY_SCHEDULE_TIME, ENTRY_TYPE_NOTIFICATION,
-    CONSUMABLE_UNITS, NOTIFY_MODE_SCHEDULED, NOTIFY_TEXTS, TODO_KINDS,
+    CONF_ENTRY_TYPE, CONF_NOTIFICATION, CONF_NOTIFY_MODE, CONF_NOTIFY_SCHEDULE_TIME,
+    CONSUMABLE_UNITS, DOMAIN, ENTRY_TYPE_NOTIFICATION, LOGGER,
+    NOTIFY_DEFAULT_SCHEDULE_TIME, NOTIFY_MODE_SCHEDULED, NOTIFY_TEXTS, PLATFORMS,
+    TODO_KINDS,
 )
 from . import bindings
 from .coordinator import ConsumableManagerData, build_coordinator
-from .notifications import (
-    _scheduled_override,
-    async_flush_entry,
-    async_scheduled_flush,
-)
+from .notifications import async_flush_entry, async_scheduled_flush, scheduled_override
 from .services import async_setup_services
 from .user_library import async_load_library
 
@@ -58,7 +54,7 @@ async def _async_labels(hass: HomeAssistant) -> dict[str, str]:
         )
     return labels
 
-def _async_register_notify_schedule(hass: HomeAssistant,
+def _register_notify_schedule(hass: HomeAssistant,
     entry: ConsumableManagerConfigEntry,
 ) -> None:
     """注册每天定时推送（本地时刻，second=0 每天只触发一次）。"""
@@ -98,7 +94,7 @@ def _async_register_notify_schedule(hass: HomeAssistant,
     # 业务条目：条目级覆盖定时 → 独立定时推送
     if mode != NOTIFY_MODE_SCHEDULED:
         return
-    override = _scheduled_override(entry.options)
+    override = scheduled_override(entry.options)
     entry_time = (
         (override[1] if override else schedule)
         or schedule
@@ -133,7 +129,7 @@ async def async_setup_entry(hass: HomeAssistant,
     # 首次刷新建立数据基线；实体订阅使「改实体值」即时刷新，定时轮询由
     # DataUpdateCoordinator 在实体加入监听时自动启动
     await coordinator.async_config_entry_first_refresh()
-    unsub = coordinator.async_subscribe()
+    unsub = coordinator.subscribe()
     if unsub is not None:
         entry.async_on_unload(unsub)
     entry.runtime_data = ConsumableManagerData(
@@ -143,7 +139,7 @@ async def async_setup_entry(hass: HomeAssistant,
     )
 
     entry.async_on_unload(entry.add_update_listener(async_update_listener))
-    _async_register_notify_schedule(hass, entry)
+    _register_notify_schedule(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -176,10 +172,7 @@ async def async_update_listener(hass: HomeAssistant,
 async def async_unload_entry(hass: HomeAssistant,
     entry: ConsumableManagerConfigEntry,
 ) -> bool:
-    """卸载配置条目：卸载平台后停止协调器（实体订阅 + 定时轮询）。"""
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unload_ok:
-        coordinator = getattr(entry.runtime_data, "coordinator", None)
-        if coordinator is not None:
-            await coordinator.async_shutdown()
-    return unload_ok
+    """卸载配置条目：卸载平台（协调器经 async_on_unload 自动停止）。"""
+    # HA 2026.11 DataUpdateCoordinator 构造时已
+    # config_entry.async_on_unload(self.async_shutdown)，手动调用属幂等冗余。
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
