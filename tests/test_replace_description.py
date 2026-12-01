@@ -13,7 +13,6 @@ from consumable_manager.const import (
     CONF_THRESHOLD_TYPE,
     CONF_THRESHOLD_UNIT,
     THRESHOLD_TYPE_LIFETIME_PERCENT,
-
 )
 
 def check(desc: str, cond: bool) -> None:
@@ -40,7 +39,7 @@ LABELS = {
     "desc_specs": "规格", "desc_threshold": "阈值", "unknown": "未知",
 }
 
-# ---- registry 注入替身（预设设备/实体/区域关系）----
+# registry 注入替身（预设设备/实体/区域关系）
 class _Ent:
     def __init__(self, device_id):
         self.device_id = device_id
@@ -87,7 +86,7 @@ def _regs_purifier(monkeypatch) -> None:
     monkeypatch.setattr(dr_mod, "async_get", lambda hass: _DevReg())
     monkeypatch.setattr(er_mod, "async_get", lambda hass: _EntReg())
 
-# ---- 用例 ----
+
 async def test_replace_description_structure(hass, monkeypatch) -> None:
     """更换待办描述结构化：区域/设备/实体/耗材/规格；未绑定耗材显示未知。"""
     _regs_purifier(monkeypatch)

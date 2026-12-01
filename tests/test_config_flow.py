@@ -13,13 +13,11 @@ from _helpers import (
     clean_persist,
     inject_entries,
     make_entry,
-
 )
 
 from consumable_manager.coordinator import (  # noqa: E402
     ConsumableTypeCoordinator,
     StockCoordinator,
-
 )
 
 from consumable_manager.const import (  # noqa: E402
@@ -79,7 +77,6 @@ from consumable_manager.const import (  # noqa: E402
     OPERATOR_LESS_THAN,
     THRESHOLD_TYPE_REMAINING_TIME,
     UNIT_DAYS,
-
 )
 
 from consumable_manager.config_flow import (  # noqa: E402
@@ -87,7 +84,6 @@ from consumable_manager.config_flow import (  # noqa: E402
     ConsumableManagerOptionsFlow,
     _build_entry_type_options,
     async_entry_type_title,
-
 )
 
 from consumable_manager import bindings  # noqa: E402
@@ -149,7 +145,7 @@ def _user_lib(hass) -> dict:
         return {}
     return json.loads(p.read_text(encoding="utf-8"))
 
-# ---- 用例 ----
+
 async def test_config_flow_add(hass, monkeypatch) -> None:
     _zh(hass)
     clean_persist(hass)
@@ -209,7 +205,7 @@ async def test_config_flow_add(hass, monkeypatch) -> None:
     check("通知设置置顶", opt_values[0] == ENTRY_TYPE_NOTIFICATION)
     check("下拉选项数正确", len(opt_values) == 3 + len(_lib.types))
 
-# ---- 选项界面（库存菜单 / 类型绑定）----
+# 选项界面（库存菜单 / 类型绑定）
 async def test_options_flow(hass, monkeypatch) -> None:
     _zh(hass)
     clean_persist(hass)
@@ -370,7 +366,7 @@ async def test_options_flow(hass, monkeypatch) -> None:
           "remove_groups" not in res4["menu_options"])
     check("菜单含 threshold", "threshold" in res4["menu_options"])
     check("菜单含 notification", "notification" in res4["menu_options"])
-    # ---- 实体分组管理（多分组 → 多诊断实体）----
+    # 实体分组管理（多分组 → 多诊断实体）
     legacy_entry = make_entry(
         "bat_legacy", "电池旧", {CONF_ENTRY_TYPE: "battery"},
         {CONF_SOURCE_ENTITIES: [{"entity_id": "sensor.old"}]},
@@ -505,7 +501,7 @@ async def test_options_flow(hass, monkeypatch) -> None:
     check("计算方式为小于",
           saved_th[CONF_THRESHOLD_OPERATOR] == OPERATOR_LESS_THAN)
 
-# ---- 通知（全局条目直达表单 + 条目级覆盖开关语义）----
+# 通知（全局条目直达表单 + 条目级覆盖开关语义）
 async def test_options_flow_notification(hass, monkeypatch) -> None:
     _zh(hass)
     clean_persist(hass)

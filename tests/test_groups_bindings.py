@@ -8,7 +8,6 @@ from _helpers import (
     clean_persist,
     inject_entries,
     make_entry,
-
 )
 
 from consumable_manager.coordinator import (
@@ -16,7 +15,6 @@ from consumable_manager.coordinator import (
     STATE_REPLACE_NEEDED,
     ConsumableManagerData,
     ConsumableTypeCoordinator,
-
 )
 
 from consumable_manager.coordinator import type as type_mod
@@ -24,7 +22,6 @@ from consumable_manager.sensor import (
     CustomConsumableSensor,
     GroupDataSensor,
     ReplaceStatusSensor,
-
 )
 
 from consumable_manager.const import (
@@ -51,12 +48,11 @@ from consumable_manager.const import (
     TODO_KIND_REPLACE,
     UNIT_DAYS,
     UNIT_PERCENT,
-
 )
 
 from consumable_manager import bindings
 
-# ---- 用例 ----
+
 async def test_group_expansion(hass, monkeypatch) -> None:
     """绑定群组：运行时展开成员评估；嵌套 / 去重 / 动态跟随 / 成员名称。"""
     type_entry = make_entry(

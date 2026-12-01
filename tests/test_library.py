@@ -10,7 +10,7 @@ def check(desc: str, cond: bool) -> None:
     """离线 harness 的 check(desc, cond) 断言 → pytest assert。"""
     assert cond, desc
 
-# ---- 用例 ---
+
 def test_library_v1() -> None:
     import shutil
     import tempfile
@@ -45,7 +45,7 @@ def test_library_v1() -> None:
           == ["battery_cr2032"])
     check("文本搜索(中文)", any(x.id == "filter_hepa13"
           for x in library.find_by_text("HEPA")))
-    # ---- 校验失败场景（临时目录构造坏数据）----
+    # 校验失败场景（临时目录构造坏数据）
     def _bad_lib(mutate) -> None:
         tmp = Path(tempfile.mkdtemp())
         shutil.copytree(INTEGRATION / "library", tmp / "library")
@@ -235,7 +235,7 @@ def test_ingest_tool() -> None:
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
-# ---- 用户库（单文件覆盖层：同锚点用户优先、整条替换、坏文件降级）----
+# 用户库（单文件覆盖层：同锚点用户优先、整条替换、坏文件降级）
 async def test_user_library(hass) -> None:
     import tempfile
     from consumable_manager.library import load_library
@@ -254,7 +254,7 @@ async def test_user_library(hass) -> None:
             encoding="utf-8",
         )
         return load_merged_library(None, path)
-    # ---- 文件缺失 / 空文件 → 等价内置 ----
+    # 文件缺失 / 空文件 → 等价内置
     missing = load_merged_library(
         None, Path(tempfile.mkdtemp()) / "user_library.json"
     )
@@ -265,7 +265,7 @@ async def test_user_library(hass) -> None:
     check("空对象等价内置", empty.count == builtin.count)
     nulls = _with_user({"types": None, "consumables": None})
     check("空段等价内置", nulls.count == builtin.count)
-    # ---- 正常覆盖 + 新增 ----
+    # 正常覆盖 + 新增
     user_data = {
         "schema_version": 1,
         "types": {
@@ -316,7 +316,7 @@ async def test_user_library(hass) -> None:
     check("自定义类型耗材可查", m.get("toothbrush_head_s") is not None)
     check("内置类型新增耗材",
           any(c.id == "filter_custom" for c in m.by_type("filter")))
-    # ---- 坏文件整体降级（不抛错、回退内置）----
+    # 坏文件整体降级（不抛错、回退内置）
     def _degraded(name: str, data) -> None:
         try:
             lib = _with_user(data)
@@ -343,7 +343,7 @@ async def test_user_library(hass) -> None:
         "consumables": [{"id": "x_1", "type": "filter", "model": "M",
                          "name": "x", "unit": "个", "meta": {}}],
     })
-    # ---- 异步入口（全集成统一的合并加载）----
+    # 异步入口（全集成统一的合并加载）
     cfg = Path(tempfile.mkdtemp(prefix="cm_test_async_"))
     (cfg / ".consumable_manager").mkdir()
     (cfg / ".consumable_manager" / "user_library.json").write_text(
@@ -355,7 +355,7 @@ async def test_user_library(hass) -> None:
     hass.config.config_dir = tempfile.mkdtemp(prefix="cm_test_async_")
     merged_async2 = await async_load_library(hass)
     check("异步无用户库回退内置", merged_async2.count == builtin.count)
-    # ---- 写库函数：必填字段对齐内置库（缺任一必填即抛错，绝不写非法条目）----
+    # 写库函数：必填字段对齐内置库（缺任一必填即抛错，绝不写非法条目）
     from consumable_manager.library import LibraryError
     from consumable_manager.user_library import (
         read_user_library,

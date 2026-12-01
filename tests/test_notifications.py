@@ -9,7 +9,6 @@ from _helpers import (
     install_service_spy,
     make_call,
     make_entry,
-
 )
 
 from consumable_manager.coordinator import (
@@ -17,7 +16,6 @@ from consumable_manager.coordinator import (
     ConsumableManagerData,
     ConsumableTypeCoordinator,
     StockCoordinator,
-
 )
 
 from consumable_manager.const import (
@@ -53,7 +51,6 @@ from consumable_manager.const import (
     OPERATOR_LESS_THAN,
     THRESHOLD_TYPE_LIFETIME_PERCENT,
     UNIT_PERCENT,
-
 )
 
 from consumable_manager.notifications import (
@@ -61,7 +58,6 @@ from consumable_manager.notifications import (
     async_scheduled_flush,
     find_notification_config,
     normalize_notification_section,
-
 )
 
 from consumable_manager import services as svc
@@ -73,7 +69,7 @@ def _stub_translations(monkeypatch) -> None:
     monkeypatch.setattr(
         _translation_mod, "async_get_translations", _empty)
 
-# ---- 用例 ----
+
 async def test_notifications(hass, monkeypatch) -> None:
     """通知：条目级优先/全局兜底；实时跳变单发；样式覆盖；持续异常不重复。"""
     item = {
