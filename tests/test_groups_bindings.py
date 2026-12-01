@@ -597,7 +597,7 @@ async def test_type_entry_setup_creates_group_entities(hass, monkeypatch) -> Non
     check("自定义分组含倒计时数据传感器", len(customs3) == 1)
     ccs = customs3[0]
     check("倒计时实体 forced entity_id 确定性",
-          ccs._attr_entity_id == custom_consumable_entity_id("bat3", "cg1"))
+          ccs.entity_id == custom_consumable_entity_id("bat3", "cg1"))
     check("倒计时实体名=分组名+数据", ccs._attr_name == "遥控器电池数据")
     check("倒计时实体单位=d", ccs.native_unit_of_measurement == "d")
     check("倒计时实体设备类=DURATION", ccs.device_class == "duration")

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
+from math import isclose
 from typing import Any, Callable, Literal
 from uuid import uuid4
 
@@ -109,9 +110,6 @@ def evaluate_threshold(threshold_type: str,
     """判断是否越过阈值（纯函数，便于单元测试）。"""
     if threshold is None:
         return False
-    # 单位换算：时间类换算到小时（内部标准单位），剩余寿命% / 数值类不换算。
-    # 读数侧 (_read_values) 同样经 TIME_UOM_TO_HOURS 换算到小时，保证阈值与读数
-    # 始终在同一个内部单位（小时）上比较，避免口径不一致导致误触发 / 漏触发。
     if unit is not None and threshold_type not in (
         THRESHOLD_TYPE_LIFETIME_PERCENT, THRESHOLD_TYPE_NUMERIC
     ):
@@ -123,7 +121,9 @@ def evaluate_threshold(threshold_type: str,
             return True
         if operator == OPERATOR_GREATER_THAN and value > threshold:
             return True
-        if operator == OPERATOR_EQUAL and value == threshold:
+        if operator == OPERATOR_EQUAL and isclose(
+            value, threshold, rel_tol=1e-9, abs_tol=1e-12
+        ):
             return True
     return False
 
@@ -142,17 +142,10 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         self._entry = entry
         self._labels = labels or {}
         self._todos: dict[str, dict[str, Any]] = {}
-        # 触发集合基线：None 表示尚未从 options 反解（首次/reload 时用）
         self._prev_triggered: TriggeredSet | None = None
-        # 单一事实源：当前刷新计算出的触发集合快照（所有下游只读它）
-        # None = 尚未跑过任何刷新（占位符），属性读取需 fallback 到实时评估。
-        # 刷新第一时间被 _compute_triggered() 重写为真实 TriggeredSet。
         self._current_triggered: TriggeredSet | None = None
-        # 首次基线标记：setup 期刷新后翻转 True，运行期才持久化（避免 setup 写 options 死循环）
         self._baseline_established: bool = False
         self.alert_pending: bool = False
-        # 群组展开后的叶子实体缓存：评估阶段一次性重算，下游统一读取
-        # （None = 尚未解析，首次访问时即时展开兜底）
         self._resolved_entities: list[str] | None = None
 
     @property
@@ -325,9 +318,7 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         old_status: str | None,
         new_status: str,
     ) -> None:
-        """待办被勾选完成时回调（子类可重写；基类默认无操作）。
-        用于「勾选待办 = 已更换」联动：库存条目不重写，耗材类型条目重写。
-        """
+        """待办被勾选完成时回调（子类可重写；基类默认无操作）。"""
         return
 
     @callback
@@ -449,8 +440,5 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
 class ConsumableManagerData:
     """每个配置条目的运行时数据（存于 entry.runtime_data）。"""
     coordinator: BaseCoordinator
-    # 条目建立时的实体集合签名，用于判断配置变更是否需要重载
     entity_signature: tuple[str, ...] = ()
-    # 条目建立时的通知段快照（options[CONF_NOTIFICATION] 浅拷贝 / None），
-    # update listener 变更比对用：避免协调器自写 options 触发无谓重载
     notification_section: dict[str, Any] | None = None

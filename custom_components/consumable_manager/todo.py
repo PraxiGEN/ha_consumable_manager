@@ -16,6 +16,12 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import ConsumableManagerConfigEntry
 from .coordinator import TODO_STATUS_NEEDS_ACTION, BaseCoordinator
 
+def _status_value(status: Any) -> str | None:
+    """归一化 TodoItem.status：服务路径传入 str，实体内部可能是枚举。"""
+    if status is None:
+        return None
+    return status.value if isinstance(status, TodoItemStatus) else str(status)
+
 class ConsumableTodoListEntity(
     CoordinatorEntity[BaseCoordinator], TodoListEntity
 ):
@@ -55,9 +61,7 @@ class ConsumableTodoListEntity(
         self.coordinator.async_upsert_todo(
             uid=item.uid,
             summary=item.summary,
-            status=item.status.value
-            if item.status
-            else TODO_STATUS_NEEDS_ACTION,
+            status=_status_value(item.status) or TODO_STATUS_NEEDS_ACTION,
             due=item.due,
             description=item.description,
         )
@@ -69,9 +73,9 @@ class ConsumableTodoListEntity(
             return
         old_status = self.coordinator.get_todo_status(item.uid)
         new_status = (
-            item.status.value
-            if item.status
-            else (old_status or TODO_STATUS_NEEDS_ACTION)
+            _status_value(item.status)
+            or old_status
+            or TODO_STATUS_NEEDS_ACTION
         )
         # 仅把非 None 字段纳入更新，None 字段保留原值
         updates: dict[str, Any] = {"status": new_status}
