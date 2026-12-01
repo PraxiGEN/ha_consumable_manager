@@ -13,14 +13,12 @@ from _helpers import (
     install_register_spy,
     make_call,
     make_entry,
-
 )
 
 from consumable_manager.coordinator import (
     ConsumableManagerData,
     ConsumableTypeCoordinator,
     StockCoordinator,
-
 )
 
 from consumable_manager.const import (
@@ -38,17 +36,15 @@ from consumable_manager.const import (
     CONF_STOCK_THRESHOLD,
     CONF_UNIT,
     ENTRY_TYPE_STOCK,
-
 )
 
 from consumable_manager import services as svc
 
 _INTEGRATION_DIR = INTEGRATION  # 集成目录（_helpers 按 manifest.json 自适应定位）
 
-# ---- 用例 ----
+
 async def test_services(hass, monkeypatch) -> None:
     clean_persist(hass)
-    # ---- 注册：spy 记录（真 ServiceRegistry 用 __slots__，实例方法不可
     registered, handlers = install_register_spy(monkeypatch, hass)
     await svc.async_setup_services(hass)
     check("注册 7 个服务", set(registered) == {
@@ -62,7 +58,7 @@ async def test_services(hass, monkeypatch) -> None:
     )
     check("注册处理器单参可调用（HA 调用方式）",
           isinstance(res_single, dict) and "types" in res_single)
-    # ---- 条目与协调器 ----
+    # 条目与协调器
     stock_entry = make_entry(
         "stk1", "库存", {CONF_ENTRY_TYPE: ENTRY_TYPE_STOCK},
         {CONF_STOCK_ITEMS: [{
@@ -86,7 +82,7 @@ async def test_services(hass, monkeypatch) -> None:
     battery_coord = ConsumableTypeCoordinator(hass, battery_entry, LABELS)
     battery_entry.runtime_data = ConsumableManagerData(coordinator=battery_coord)
     inject_entries(monkeypatch, hass, [stock_entry, filter_entry, battery_entry])
-    # ---- 库存调整（add/consume 合并，action 可选）----
+    # 库存调整（add/consume 合并，action 可选）
     res = await svc.async_adjust_stock(
         hass, make_call(hass, "adjust_stock",
                         {"action": "add", "item": "it1", "quantity": 3}))
@@ -95,7 +91,7 @@ async def test_services(hass, monkeypatch) -> None:
         hass, make_call(hass, "adjust_stock",
                         {"action": "consume", "item": "it1", "quantity": 3}))
     check("减少库存", res2["quantity"] == 5)
-    # ---- 绑定：手动（并关联库存项）----
+    # 绑定：手动（并关联库存项）
     res4 = await svc.async_bind_entity(hass, make_call(hass, "bind_entity", {
         "entity_id": "sensor.filter_life",
         "consumable_id": "filter_hepa13",
@@ -109,7 +105,7 @@ async def test_services(hass, monkeypatch) -> None:
     check("库存项关联耗材",
           linked.get(CONF_CONSUMABLE_ID) == "filter_hepa13"
           and linked.get(CONF_ITEM_TYPE) == "filter")
-    # ---- services.yaml 驱动前端字段（选项走 translation_key 翻译）----
+    # services.yaml 驱动前端字段（选项走 translation_key 翻译）
     yaml_text = (_INTEGRATION_DIR / "services.yaml").read_text(encoding="utf-8")
     check("yaml 定义服务字段",
           "entity_id:" in yaml_text and "cons_type:" in yaml_text
@@ -124,14 +120,14 @@ async def test_services(hass, monkeypatch) -> None:
           and "custom_value: true" in yaml_text
           and "\n            - filter\n" in yaml_text
           and "\n            - battery\n" in yaml_text)
-    # ---- 库存项字段支持实体反查（实体选择器值 → item_id）----
+    # 库存项字段支持实体反查（实体选择器值 → item_id）
     hass.states.async_set(
         "sensor.stock_it1", "3", {CONF_ITEM_ID: "it1"})
     res_entity = await svc.async_adjust_stock(hass, make_call(
         hass, "adjust_stock",
         {"action": "add", "item": "sensor.stock_it1", "quantity": 1}))
     check("实体反查库存项", res_entity["item_id"] == "it1")
-    # ---- 绑定：未手输耗材 + 选关联库存项 → 继承库存项 consumable_id ----
+    # 绑定：未手输耗材 + 选关联库存项 → 继承库存项 consumable_id
     res_stock = await svc.async_bind_entity(hass, make_call(hass, "bind_entity", {
         "entity_id": "sensor.filter_life",
         "item": "it1",
@@ -139,7 +135,7 @@ async def test_services(hass, monkeypatch) -> None:
     check("继承库存项耗材",
           res_stock["matched_by"] == "stock"
           and res_stock["consumable_id"] == "filter_hepa13")
-    # ---- 查询绑定（按实体 / 按库存项）----
+    # 查询绑定（按实体 / 按库存项）
     res6 = await svc.async_query_binding(hass, make_call(
         hass, "query_binding", {"entity_id": "sensor.filter_life"}))
     b6 = next(b for b in res6["bindings"]
@@ -153,7 +149,7 @@ async def test_services(hass, monkeypatch) -> None:
         hass, "query_binding", {"item": "it1"}))
     check("按库存项查询",
           any(b["consumable_id"] == "filter_hepa13" for b in res6b["bindings"]))
-    # ---- 解绑（清除实体→耗材映射，实体仍留分组监控）----
+    # 解绑（清除实体→耗材映射，实体仍留分组监控）
     res_ub = await svc.async_unbind_entity(hass, make_call(
         hass, "unbind_entity", {"entity_id": "sensor.filter_life"}))
     check("解绑返回",
@@ -177,7 +173,7 @@ async def test_services(hass, monkeypatch) -> None:
         check("解绑未知实体报错", False)
     except ServiceValidationError:
         check("解绑未知实体报错", True)
-    # ---- 添加耗材（写入用户库，ID 自动生成，schema v1 必填口径）----
+    # 添加耗材（写入用户库，ID 自动生成，schema v1 必填口径）
     ulib_path = (
         Path(hass.config.config_dir) / ".consumable_manager" / "user_library.json"
     )
@@ -245,7 +241,7 @@ async def test_services(hass, monkeypatch) -> None:
         check("未知类型报错", False)
     except ServiceValidationError:
         check("未知类型报错", True)
-    # ---- 添加自定义类型（写入用户库 types 段，新建语义）----
+    # 添加自定义类型（写入用户库 types 段，新建语义）
     res_type = await svc.async_add_type(hass, make_call(hass, "add_type", {
         "type_key": "air_con", "name": "空调滤网",
         "default_threshold_type": "lifetime_percent",
@@ -308,7 +304,7 @@ async def test_services(hass, monkeypatch) -> None:
     lib2 = await svc.async_load_library(hass)
     check("自定义类型进合并库",
           "air_con" in lib2.types and "aircon2" in lib2.types)
-    # ---- 查询数据（必须指定 data_type）----
+    # 查询数据（必须指定 data_type）
     try:
         await svc.async_query_data(hass, make_call(hass, "query_data", {}))
         check("缺 data_type 报错", False)
@@ -390,7 +386,7 @@ async def test_services(hass, monkeypatch) -> None:
     check("group_entity 反查解析为 group_id",
           len(res_gd_reg["group_data"]) == 1
           and res_gd_reg["group_data"][0]["group_id"] == "default")
-    # ---- 防御：真实 HA 加载中条目尚无 runtime_data 属性，不应报错 ----
+    # 防御：真实 HA 加载中条目尚无 runtime_data 属性，不应报错
     pending = make_entry("pend1", "加载中", {CONF_ENTRY_TYPE: "filter"}, {})
     del pending.runtime_data
     inject_entries(monkeypatch, hass, [stock_entry, filter_entry, battery_entry, pending])
@@ -398,7 +394,7 @@ async def test_services(hass, monkeypatch) -> None:
         hass, "query_data", {"data_type": "stock"}))
     check("未配置条目防御", isinstance(res_pend["stock"], list))
 
-# ---- 绑定不污染分组（每类型一次）----
+# 绑定不污染分组（每类型一次）
 async def test_services_group_targeting(hass, monkeypatch) -> None:
     """绑定只写独立映射层，不把实体加进任何类型条目的分组（纯映射）。"""
     clean_persist(hass)
