@@ -7,11 +7,26 @@ from homeassistant.core import HomeAssistant, callback
 
 from .base import BaseCoordinator, ConsumableManagerData, TriggeredSet
 from ..const import (
-    CONF_ENTRY_TYPE, CONF_ITEM_ID, CONF_ITEM_NAME, CONF_ITEM_TYPE, CONF_MODEL, CONF_QUANTITY,
-    CONF_STOCK_ITEMS, CONF_STOCK_THRESHOLD, CONF_UNIT, DOMAIN, ENTRY_TYPE_STOCK, resolve_unit,
-    NOTIFY_STYLE_VALUE, NOTIFY_TEXT_DESC_THRESHOLD, NOTIFY_TEXT_LOW_STOCK,
-    STATE_LOW_STOCK, STATE_OK, TODO_KIND_PURCHASE, TODO_STATUS_COMPLETED,
+    CONF_ENTRY_TYPE,
+    CONF_ITEM_ID,
+    CONF_ITEM_NAME,
+    CONF_ITEM_TYPE,
+    CONF_MODEL,
+    CONF_QUANTITY,
+    CONF_STOCK_ITEMS,
+    CONF_STOCK_THRESHOLD,
+    CONF_UNIT,
+    DOMAIN,
+    ENTRY_TYPE_STOCK,
+    NOTIFY_STYLE_VALUE,
+    NOTIFY_TEXT_DESC_THRESHOLD,
+    NOTIFY_TEXT_LOW_STOCK,
+    STATE_LOW_STOCK,
+    STATE_OK,
+    TODO_KIND_PURCHASE,
+    TODO_STATUS_COMPLETED,
     TODO_STATUS_NEEDS_ACTION,
+    resolve_unit,
 )
 
 class StockCoordinator(BaseCoordinator):
@@ -165,7 +180,7 @@ class StockCoordinator(BaseCoordinator):
         item_id 为空时遍历所有低库存项（向后兼容）；否则只描述单个库存项。
         """
         lines: list[str] = []
-        threshold_label = self._notify_text(NOTIFY_TEXT_DESC_THRESHOLD)
+        threshold_label = self.notify_text(NOTIFY_TEXT_DESC_THRESHOLD)
         for iid in ([item_id] if item_id else self.low_items()):
             item = self.item(iid)
             if item is None:
@@ -175,9 +190,9 @@ class StockCoordinator(BaseCoordinator):
             unit = resolve_unit(item.get(CONF_UNIT), self._labels) or ""
             qty = item.get(CONF_QUANTITY, 0)
             threshold = item.get(CONF_STOCK_THRESHOLD, 0)
-            label = f"{name}（{model}）" if model else name
+            label = f"{name}{self._paren(model)}" if model else name
             lines.append(
-                f"**{label}**{self._label_sep()}{qty} {unit} / "
+                f"**{label}**{self.label_sep()}{qty} {unit} / "
                 f"{threshold_label} {threshold} {unit}"
             )
         return "\n".join(lines) if lines else None
@@ -246,11 +261,11 @@ class StockCoordinator(BaseCoordinator):
                 )
             else:
                 lines.append(
-                    f"{name} {self._notify_text(NOTIFY_TEXT_LOW_STOCK)}"
+                    f"{name} {self.notify_text(NOTIFY_TEXT_LOW_STOCK)}"
                 )
         return "\n".join(lines) or self.title
 
-def _find_stock_coordinator(hass: HomeAssistant) -> StockCoordinator | None:
+def find_stock_coordinator(hass: HomeAssistant) -> StockCoordinator | None:
     """查找库存条目协调器（经 runtime_data 定位，供更换时扣减库存）。"""
     for entry in hass.config_entries.async_entries(DOMAIN):
         # getattr 防御：加载过程中部分条目尚未写入 runtime_data

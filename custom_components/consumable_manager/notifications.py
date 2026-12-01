@@ -8,9 +8,18 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import translation
 
 from .const import (
-    DOMAIN, CONF_ENTRY_TYPE, CONF_NOTIFICATION, CONF_NOTIFY_ENTITIES,
-    CONF_NOTIFY_MODE, CONF_NOTIFY_SCHEDULE_TIME, CONF_NOTIFY_STYLE, CONF_NOTIFY_SYSTEM, 
-    ENTRY_TYPE_NOTIFICATION, NOTIFY_MODE_REALTIME, NOTIFY_MODE_SCHEDULED, NOTIFY_STYLE_HUMAN,
+    CONF_ENTRY_TYPE,
+    CONF_NOTIFICATION,
+    CONF_NOTIFY_ENTITIES,
+    CONF_NOTIFY_MODE,
+    CONF_NOTIFY_SCHEDULE_TIME,
+    CONF_NOTIFY_STYLE,
+    CONF_NOTIFY_SYSTEM,
+    DOMAIN,
+    ENTRY_TYPE_NOTIFICATION,
+    NOTIFY_MODE_REALTIME,
+    NOTIFY_MODE_SCHEDULED,
+    NOTIFY_STYLE_HUMAN,
 )
 
 # 通知服务（实体渠道走 notify.send_message + target）
@@ -93,7 +102,7 @@ async def _integration_title(hass: HomeAssistant, fallback: str) -> str:
     except Exception:  # noqa: BLE001 —— 翻译失败不应打断发送
         return fallback
 
-def _scheduled_override( entry_options: dict[str, Any], ) -> tuple[str, str] | None:
+def scheduled_override( entry_options: dict[str, Any], ) -> tuple[str, str] | None:
     """条目级覆盖的定时设置：(mode, schedule_time)；未覆盖返回 None。"""
     section = entry_options.get(CONF_NOTIFICATION)
     if not isinstance(section, dict):
@@ -157,7 +166,10 @@ async def _send_pending(
     """把待推送列表合并为一条发送（渠道取并集），并清除待推送标记。"""
     lines: list[str] = []
     for coordinator, _config in pending:
-        lines.append(f"{coordinator.title}：{coordinator.alert_text(_style_of(_config))}")
+        lines.append(
+            f"{coordinator.title}{coordinator.label_sep()}"
+            f"{coordinator.alert_text(_style_of(_config))}"
+        )
     message = "\n".join(lines)
 
     if any(config[CONF_NOTIFY_SYSTEM] for _c, config in pending):
@@ -203,7 +215,7 @@ async def async_scheduled_flush(hass: HomeAssistant) -> None:
     pending: list[tuple[Any, dict[str, Any]]] = []
     for coordinator in _business_coordinators(hass):
         # 条目级覆盖了 mode → 不参与全局合并（独立定时或实时）
-        if _scheduled_override(coordinator.options) is not None:
+        if scheduled_override(coordinator.options) is not None:
             continue
         if not getattr(coordinator, "alert_pending", False):
             continue

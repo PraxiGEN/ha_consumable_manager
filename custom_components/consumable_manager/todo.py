@@ -14,7 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import ConsumableManagerConfigEntry
-from .coordinator import TODO_STATUS_NEEDS_ACTION, BaseCoordinator
+from .coordinator import BaseCoordinator, TODO_STATUS_NEEDS_ACTION
 
 def _status_value(status: Any) -> str | None:
     """归一化 TodoItem.status：服务路径传入 str，实体内部可能是枚举。"""
@@ -96,6 +96,10 @@ class ConsumableTodoListEntity(
         """删除待办。"""
         self.coordinator.async_delete_todos(set(uids))
         await self.coordinator.async_request_refresh()
+
+# coordinator 驱动的只读平台：并发加载无收益，显式禁用实体并发（HA Silver 级建议）
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,

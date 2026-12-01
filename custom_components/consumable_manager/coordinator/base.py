@@ -13,12 +13,26 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from ..const import (
-    DOMAIN, LOGGER, CONF_ENTRY_TYPE, ENTRY_SORT_PREFIXES, CONF_LAST_TRIGGERED_SIG,
-    CONF_NOTIFY_MODE, CONF_NOTIFY_STYLE, NOTIFY_MODE_REALTIME, NOTIFY_MODE_SCHEDULED,
-    NOTIFY_STYLE_HUMAN, TODO_STATUS_COMPLETED, STATE_OK,
-    STATE_LOW_STOCK, STATE_REPLACE_NEEDED, THRESHOLD_TYPE_LIFETIME_PERCENT,
-    THRESHOLD_TYPE_NUMERIC, TIME_UOM_TO_HOURS, OPERATOR_EQUAL, OPERATOR_GREATER_THAN,
+    CONF_ENTRY_TYPE,
+    CONF_LAST_TRIGGERED_SIG,
+    CONF_NOTIFY_MODE,
+    CONF_NOTIFY_STYLE,
+    DOMAIN,
+    ENTRY_SORT_PREFIXES,
+    LOGGER,
+    NOTIFY_MODE_REALTIME,
+    NOTIFY_MODE_SCHEDULED,
+    NOTIFY_STYLE_HUMAN,
+    OPERATOR_EQUAL,
+    OPERATOR_GREATER_THAN,
     OPERATOR_LESS_THAN,
+    STATE_LOW_STOCK,
+    STATE_OK,
+    STATE_REPLACE_NEEDED,
+    THRESHOLD_TYPE_LIFETIME_PERCENT,
+    THRESHOLD_TYPE_NUMERIC,
+    TIME_UOM_TO_HOURS,
+    TODO_STATUS_COMPLETED,
 )
 from ..user_library import async_load_library
 from ..notifications import (
@@ -130,6 +144,9 @@ def evaluate_threshold(threshold_type: str,
 class BaseCoordinator(DataUpdateCoordinator[None]):
     """协调器基类：条目访问、设备信息、待办读写。"""
 
+    # HA 文档示例样式：声明 config_entry 的强类型（经构造参数传入）
+    config_entry: ConsumableManagerConfigEntry
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -207,7 +224,7 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         )
 
     @callback
-    def async_subscribe(self) -> Callable[[], None] | None:
+    def subscribe(self) -> Callable[[], None] | None:
         """建立运行时订阅（子类按需重写；库存/通知条目不订阅）。"""
         return None
 
@@ -215,22 +232,34 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
     def todo_dicts(self) -> list[dict[str, Any]]:
         return list(self._todos.values())
 
+    @property
+    def labels(self) -> dict[str, str]:
+        """运行文案标签表（公开只读视图，供实体/平台模块使用）。"""
+        return self._labels
+
     def _label(self, kind: str) -> str:
         """待办动词（本地化，取不到时回退 kind 键，不硬编码）。"""
         return self._labels.get(kind, kind)
 
-    def _notify_text(self, key: str) -> str:
+    def notify_text(self, key: str) -> str:
         """通知 / 待办固定话术（本地化，取不到时回退键，不硬编码）。"""
         return self._labels.get(key, key)
 
-    def _label_sep(self) -> str:
+    def _is_zh(self) -> bool:
+        """当前 HA 界面语言是否中文（标点全/半角判定共用）。"""
+        return str(self.hass.config.language).lower().startswith("zh")
+
+    def label_sep(self) -> str:
         """标签与内容分隔符：中文全角冒号，其他语言半角冒号加空格。"""
-        language = str(self.hass.config.language)
-        return "：" if language.lower().startswith("zh") else ": "
+        return "：" if self._is_zh() else ": "
+
+    def _paren(self, text: str) -> str:
+        """按语言的括号注记：中文全角括号，其他半角括号（前置空格）。"""
+        return f"（{text}）" if self._is_zh() else f" ({text})"
 
     def _md_kv(self, key: str, value: str) -> str:
         """Markdown 键值行：**标签**分隔符值（待办描述美化，待办卡片支持 Markdown）。"""
-        return f"**{self._notify_text(key)}**{self._label_sep()}{value}"
+        return f"**{self.notify_text(key)}**{self.label_sep()}{value}"
 
     def _auto_uid(self, kind: str, suffix: str = "") -> str:
         """自动待办 uid（稳定，用于去重与状态恢复）。"""
@@ -442,3 +471,6 @@ class ConsumableManagerData:
     coordinator: BaseCoordinator
     entity_signature: tuple[str, ...] = ()
     notification_section: dict[str, Any] | None = None
+
+# 强类型条目别名（PEP 695 惰性求值）；包根 __init__ re-export 供全模块从包根导入
+type ConsumableManagerConfigEntry = ConfigEntry[ConsumableManagerData]
