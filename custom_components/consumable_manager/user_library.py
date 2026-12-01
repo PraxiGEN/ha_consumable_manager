@@ -12,10 +12,10 @@ from homeassistant.core import HomeAssistant
 
 from .const import LOGGER
 from .library import (
-    SCHEMA_VERSION,
     Consumable,
     Library,
     LibraryError,
+    SCHEMA_VERSION,
     TypeMeta,
     _LIBRARY_DIR,
     load_library,
