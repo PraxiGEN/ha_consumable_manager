@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from typing import Any, Literal
-
 from homeassistant.core import HomeAssistant, callback
 
 from .base import BaseCoordinator, ConsumableManagerData, TriggeredSet
@@ -158,10 +157,15 @@ class StockCoordinator(BaseCoordinator):
     @callback
     def async_set_quantity(self, item_id: str, value: int) -> None:
         """设置某库存项数量。"""
+        # 目标项必须拷贝成新 dict 再改：items 元素是 entry.options 内部
+        # dict 的共享引用，若原地修改，随后传入 async_update_entry 的新旧
+        # options 内容相等，HA 会判定「无变化」跳过落盘（重启后回滚旧值）。
         items = self.items
-        for item in items:
+        for idx, item in enumerate(items):
             if item[CONF_ITEM_ID] == item_id:
-                item[CONF_QUANTITY] = value
+                new_item = dict(item)
+                new_item[CONF_QUANTITY] = value
+                items[idx] = new_item
                 break
         else:
             return
@@ -176,9 +180,7 @@ class StockCoordinator(BaseCoordinator):
 
     # ---- 待办同步 ----
     def _purchase_description(self, item_id: str | None = None) -> str | None:
-        """购买待办描述：低库存项明细（名称（型号）：数量 / 阈值），标签走翻译键。
-        item_id 为空时遍历所有低库存项（向后兼容）；否则只描述单个库存项。
-        """
+        """购买待办描述：低库存项明细（名称（型号）：数量 / 阈值），标签走翻译键。"""
         lines: list[str] = []
         threshold_label = self.notify_text(NOTIFY_TEXT_DESC_THRESHOLD)
         for iid in ([item_id] if item_id else self.low_items()):
