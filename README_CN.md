@@ -6,7 +6,7 @@
 
 [![Release](https://img.shields.io/github/v/release/PraxiGEN/ha_consumable_manager)](https://github.com/PraxiGEN/ha_consumable_manager/releases)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/PraxiGEN/ha_consumable_manager/blob/main/LICENSE)
-[![HACS](https://img.shields.io/badge/HACS-Default-blue.svg)](https://github.com/hacs/integration)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Available-blue.svg)](https://www.hacs.xyz/docs/marketplace/)
 
 ## 耗材管理器不只是库存计数器——它把「设备耗材状态监控、库存管理、更换待办、到期提醒通知、自动化服务」整合成一套完整的家庭耗材生命周期管理体系。所有数据本地离线运行，不依赖任何云服务。
 
@@ -49,27 +49,32 @@
 
 ## 📦 安装
 
-### 使用 [HACS](https://hacs.xyz/) (推荐)
+### 通过市场安装（推荐）
 
- One-click installation from HACS: 
+> 自 Home Assistant **2026.11** 起，HACS 已内置为系统自带的 **市场（Marketplace）**，位于 **设置 > 市场**，无需另行安装。
 
-[![在 Home Assistant 社区商店中打开 Consumable Manager。](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=PraxiGEN&repository=ha_consumable_manager&category=integration)
+一键安装：
+
+[![在 Home Assistant 市场中打开耗材管理器。](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PraxiGEN&repository=ha_consumable_manager&category=integration)
 
 **或者手动操作：**
 
-1. 打开 Home Assistant
-2. 前往 **HACS**
-3. 在搜索框中输入 **"Consumable Manager"**
-4. 点击 **“下载 (Download)”**
+1. 打开 Home Assistant，进入 **设置 > 市场**
+2. 搜索 **“耗材管理器”**（或 `Consumable Manager`）
+3. 进入详情页，点击 **安装**
+4. 安装完成后会**直接进入配置向导**，按提示填写即可使用
 
-### 手动安装
+> 安装或更新后仅在 Home Assistant 提示时重启。
 
-1. 下载最新的：
+### 手动安装（离线/无市场环境）
+
+1. 下载最新的 Release：
 ```yaml
 https://github.com/PraxiGEN/ha_consumable_manager
 ```
 2. 解压并将 `custom_components/consumable_manager` 文件夹放入 Home Assistant 的 `custom_components` 目录
 3. 重启 Home Assistant
+4. 前往 **设置 > 设备与服务 > 添加集成**，搜索 **耗材管理器** 完成配置
 
 ## 📖 文档导航
 - [🚀 详细配置与使用教程 (md/DOCS_CN.md)](md/DOCS_CN.md)
