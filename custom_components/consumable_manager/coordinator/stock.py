@@ -157,9 +157,7 @@ class StockCoordinator(BaseCoordinator):
     @callback
     def async_set_quantity(self, item_id: str, value: int) -> None:
         """设置某库存项数量。"""
-        # 目标项必须拷贝成新 dict 再改：items 元素是 entry.options 内部
-        # dict 的共享引用，若原地修改，随后传入 async_update_entry 的新旧
-        # options 内容相等，HA 会判定「无变化」跳过落盘（重启后回滚旧值）。
+        # 必须拷贝再改：原地改共享引用会使新旧 options 相等，HA 无变化检测跳过落盘
         items = self.items
         for idx, item in enumerate(items):
             if item[CONF_ITEM_ID] == item_id:
