@@ -299,6 +299,26 @@
     }
   },
   {
+    "id": "filter_ac_filter_antibacterial",
+    "type": "filter",
+    "model": "Xiaomi-AC-Antibacterial",
+    "name": "Xiaomi air purifier filter antibacterial version",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Air Purifier series"
+    }
+  },
+  {
+    "id": "filter_ac_m17_sc",
+    "type": "filter",
+    "model": "AC-M17-SC",
+    "name": "Xiaomi Air Purifier 4 Lite filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Air Purifier 4 Lite"
+    }
+  },
+  {
     "id": "filter_activated_carbon_bulk",
     "type": "filter",
     "model": "AC-Pellets-1kg",
@@ -779,6 +799,66 @@
     }
   },
   {
+    "id": "robot_vacuum_bc_6",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-BC-6",
+    "name": "Xiaomi Robot Vacuum 6 brush cover",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum 6"
+    }
+  },
+  {
+    "id": "robot_vacuum_bc_g1",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-BC-G1",
+    "name": "Mi Robot Vacuum-Mop G1 main brush cover",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Robot Vacuum-Mop G1"
+    }
+  },
+  {
+    "id": "robot_vacuum_bc_s10",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-BC-S10",
+    "name": "Xiaomi Robot Vacuum S10 brush cover",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S10"
+    }
+  },
+  {
+    "id": "robot_vacuum_bc_s20",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-BC-S20",
+    "name": "Xiaomi Robot Vacuum S20 brush cover",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S20"
+    }
+  },
+  {
+    "id": "robot_vacuum_bc_x10p",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-BC-X10P",
+    "name": "Xiaomi Robot Vacuum X10+ brush cover",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum X10+"
+    }
+  },
+  {
+    "id": "robot_vacuum_db_2ultra",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-DB-2Ultra",
+    "name": "Mi Robot Vacuum 2 Ultra disposable dust bag",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Robot Vacuum 2 Ultra"
+    }
+  },
+  {
     "id": "robot_vacuum_dreame_cleaning_solution",
     "type": "robot_vacuum",
     "model": "Dreame-CL1",
@@ -951,6 +1031,136 @@
     }
   },
   {
+    "id": "robot_vacuum_ft_car",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-Car",
+    "name": "Mi Car Vacuum filter (2-pack)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Car Vacuum"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_g1",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-G1",
+    "name": "Mi Robot Vacuum-Mop G1 dust bin filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Robot Vacuum-Mop G1"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_g9g10",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-G9G10",
+    "name": "Xiaomi Vacuum G9 Plus/G10 Plus filter set",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Vacuum Cleaner G9 Plus / G10 Plus"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_mite",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-Mite",
+    "name": "Xiaomi Dust Mite Vacuum filter (2-pack)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Dust Mite Vacuum"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_mite2pro",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-Mite2Pro",
+    "name": "Xiaomi Dust Mite Vacuum 2 Pro filter (2-pack)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Dust Mite Vacuum 2 Pro"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_mitepro",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-MitePro",
+    "name": "Xiaomi Dust Mite Vacuum Pro filter (2-pack)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Dust Mite Vacuum Pro"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_p30",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-P30",
+    "name": "Xiaomi Vacuum P30 filter set",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Vacuum Cleaner P30"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_s10",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-S10",
+    "name": "Xiaomi Robot Vacuum S10 dust bin filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S10"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_vac4",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-Vac4",
+    "name": "Mi Cordless Vacuum 4 filter set",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Cordless Vacuum 4"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_vac4c",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-Vac4C",
+    "name": "Mi Cordless Vacuum 4C filter set",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Cordless Vacuum 4C"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_vac4pro",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-Vac4Pro",
+    "name": "Mi Cordless Vacuum 4 Pro/4 Max filter set",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Cordless Vacuum 4 Pro / 4 Max"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_vacmini",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-VacMini",
+    "name": "Mi Cordless Vacuum mini filter (2-pack)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Cordless Vacuum mini"
+    }
+  },
+  {
+    "id": "robot_vacuum_ft_w10pro",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-FT-W10Pro",
+    "name": "Xiaomi Wet Dry Vacuum W10 Pro filter (2-pack)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Wet Dry Vacuum W10 Pro"
+    }
+  },
+  {
     "id": "robot_vacuum_main_brush",
     "type": "robot_vacuum",
     "model": "SDZS03RR",
@@ -958,6 +1168,106 @@
     "unit": "piece",
     "meta": {
       "compatible": "Roborock S5/S6/S7/E4/E5"
+    }
+  },
+  {
+    "id": "robot_vacuum_mb_g1",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MB-G1",
+    "name": "Mi Robot Vacuum-Mop G1 main brush",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Robot Vacuum-Mop G1"
+    }
+  },
+  {
+    "id": "robot_vacuum_mb_s10",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MB-S10",
+    "name": "Xiaomi Robot Vacuum S10 main brush",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S10"
+    }
+  },
+  {
+    "id": "robot_vacuum_mc_6_roller",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MC-6-Roller",
+    "name": "Xiaomi Robot Vacuum 6 roller mop pad",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum 6"
+    }
+  },
+  {
+    "id": "robot_vacuum_mc_6max_corner",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MC-6Max-Corner",
+    "name": "Xiaomi Robot Vacuum 6 Max corner mop pad",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum 6 Max"
+    }
+  },
+  {
+    "id": "robot_vacuum_mc_6pro_roller",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MC-6Pro-Roller",
+    "name": "Xiaomi Robot Vacuum 6 Max/6 Pro roller mop pad",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum 6 Max / 6 Pro"
+    }
+  },
+  {
+    "id": "robot_vacuum_mc_g1",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MC-G1",
+    "name": "Mi Robot Vacuum-Mop G1 mop pad",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Robot Vacuum-Mop G1"
+    }
+  },
+  {
+    "id": "robot_vacuum_mc_s10",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MC-S10",
+    "name": "Xiaomi Robot Vacuum S10 mop pad",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S10"
+    }
+  },
+  {
+    "id": "robot_vacuum_mc_s20",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MC-S20",
+    "name": "Xiaomi Robot Vacuum S20 mop pad",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S20"
+    }
+  },
+  {
+    "id": "robot_vacuum_mc_x10p",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MC-X10P",
+    "name": "Xiaomi Robot Vacuum X10+ mop pad",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum X10+"
+    }
+  },
+  {
+    "id": "robot_vacuum_mcd_g1",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-MCD-G1",
+    "name": "Mi Robot Vacuum-Mop G1 disposable mop pad",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Robot Vacuum-Mop G1"
     }
   },
   {
@@ -1106,6 +1416,56 @@
     }
   },
   {
+    "id": "robot_vacuum_sb_6",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-SB-6",
+    "name": "Xiaomi Robot Vacuum 6/6 Pro/6 Max side brush",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum 6 / 6 Pro / 6 Max"
+    }
+  },
+  {
+    "id": "robot_vacuum_sb_h40",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-SB-H40",
+    "name": "Xiaomi Robot Vacuum H40/S40 anti-tangle side brush",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum H40 / S40 / S40 Pro / 5 / 5 Pro"
+    }
+  },
+  {
+    "id": "robot_vacuum_sb_s10",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-SB-S10",
+    "name": "Xiaomi Robot Vacuum S10 side brush",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S10"
+    }
+  },
+  {
+    "id": "robot_vacuum_sb_s20",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-SB-S20",
+    "name": "Xiaomi Robot Vacuum S20 side brush",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S20"
+    }
+  },
+  {
+    "id": "robot_vacuum_sb_s60",
+    "type": "robot_vacuum",
+    "model": "Xiaomi-SB-S60",
+    "name": "Xiaomi Robot Vacuum S60/S60+ anti-tangle side brush",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Xiaomi Robot Vacuum S60 / S60+"
+    }
+  },
+  {
     "id": "robot_vacuum_side_brush",
     "type": "robot_vacuum",
     "model": "side_brush",
@@ -1169,6 +1529,16 @@
     }
   },
   {
+    "id": "water_purifier_cb2_xy1",
+    "type": "water_purifier",
+    "model": "Xiaomi-CB2-XY1",
+    "name": "Xiaomi No.2 pre-carbon filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "XY1-CB / V1-GC, 600G under-sink / 400G"
+    }
+  },
+  {
     "id": "water_purifier_compound_pp_cto",
     "type": "water_purifier",
     "model": "PP+CTO-Compound",
@@ -1205,6 +1575,16 @@
     }
   },
   {
+    "id": "water_purifier_mc5_desktop",
+    "type": "water_purifier",
+    "model": "Xiaomi-MC5-Desktop",
+    "name": "Xiaomi desktop water dispenser No.5 MC filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Desktop Water Dispenser 5"
+    }
+  },
+  {
     "id": "water_purifier_post_carbon",
     "type": "water_purifier",
     "model": "Stage4-Post-Carbon",
@@ -1224,6 +1604,106 @@
     "meta": {
       "stage": "第一级",
       "material": "聚丙烯熔喷"
+    }
+  },
+  {
+    "id": "water_purifier_pp1_mr452a",
+    "type": "water_purifier",
+    "model": "Xiaomi-PP1-MR452A",
+    "name": "Xiaomi No.1 PP sediment filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier MR452-A, 400G / 600G"
+    }
+  },
+  {
+    "id": "water_purifier_pp3_400g",
+    "type": "water_purifier",
+    "model": "Xiaomi-PP3-400G",
+    "name": "Xiaomi No.3 filter for 400G",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi 400G enhanced / under-sink water purifier"
+    }
+  },
+  {
+    "id": "water_purifier_pp5_600g",
+    "type": "water_purifier",
+    "model": "Xiaomi-PP5-600G",
+    "name": "Xiaomi No.5 filter for 600G",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi 600G under-sink water purifier / XY3012-600G"
+    }
+  },
+  {
+    "id": "water_purifier_ppc1",
+    "type": "water_purifier",
+    "model": "Xiaomi-PPC1",
+    "name": "Xiaomi PPC1 composite filter (RFID)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Desktop Water Dispenser MRH142 / MRCH122 / MRH152 / MRH152b"
+    }
+  },
+  {
+    "id": "water_purifier_ppc3_ro4_800g",
+    "type": "water_purifier",
+    "model": "Xiaomi-PPC3-RO4-800G",
+    "name": "Xiaomi PPC3/RO4 filter set for 800G",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi 800G, Xiaomi H800G / H800G Pro"
+    }
+  },
+  {
+    "id": "water_purifier_ppc5",
+    "type": "water_purifier",
+    "model": "Xiaomi-PPC5",
+    "name": "Xiaomi PPC5 composite filter (No.6)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier MR863R / MR1082 series"
+    }
+  },
+  {
+    "id": "water_purifier_ppc_13_n1_800g",
+    "type": "water_purifier",
+    "model": "Xiaomi-PPC-13-N1",
+    "name": "Xiaomi No.13 PPC filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier N1 800G"
+    }
+  },
+  {
+    "id": "water_purifier_ppc_21",
+    "type": "water_purifier",
+    "model": "Xiaomi-PPC-21",
+    "name": "Xiaomi No.21 mineralized PPC filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier 21"
+    }
+  },
+  {
+    "id": "water_purifier_ppc_23",
+    "type": "water_purifier",
+    "model": "Xiaomi-PPC-23",
+    "name": "Xiaomi No.23 PPC filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier 23"
+    }
+  },
+  {
+    "id": "water_purifier_ppc_25",
+    "type": "water_purifier",
+    "model": "Xiaomi-PPC-25",
+    "name": "Xiaomi No.25 PPC filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier 25"
     }
   },
   {
@@ -1249,6 +1729,66 @@
     }
   },
   {
+    "id": "water_purifier_ro1_1200g_8",
+    "type": "water_purifier",
+    "model": "Xiaomi-RO1-1200G",
+    "name": "Xiaomi 1200G RO1 filter (No.8)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier 1200G / 1200G Pro"
+    }
+  },
+  {
+    "id": "water_purifier_ro1_1600g_9",
+    "type": "water_purifier",
+    "model": "Xiaomi-RO1-1600G",
+    "name": "Xiaomi 1600G RO1 filter (No.9)",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier 1600G / N1 1600G"
+    }
+  },
+  {
+    "id": "water_purifier_ro_14_n1_800g",
+    "type": "water_purifier",
+    "model": "Xiaomi-RO-14-N1",
+    "name": "Xiaomi No.14 RO filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier N1 800G"
+    }
+  },
+  {
+    "id": "water_purifier_ro_19_1200g",
+    "type": "water_purifier",
+    "model": "Xiaomi-RO-19-1200G",
+    "name": "Xiaomi No.19 RO filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier Pro dual-outlet 1200G series / FX2-1200G"
+    }
+  },
+  {
+    "id": "water_purifier_ro_20_1600g",
+    "type": "water_purifier",
+    "model": "Xiaomi-RO-20-1600G",
+    "name": "Xiaomi No.20 RO filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier Pro dual-outlet 1600G series"
+    }
+  },
+  {
+    "id": "water_purifier_ro_24",
+    "type": "water_purifier",
+    "model": "Xiaomi-RO-24",
+    "name": "Xiaomi No.24 RO filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi Water Purifier 24"
+    }
+  },
+  {
     "id": "water_purifier_ro_400g_general",
     "type": "water_purifier",
     "model": "RO-400G-Generic",
@@ -1261,6 +1801,16 @@
       "desalination_rate": "≥96%",
       "replace_months": "24-36",
       "compatible": "市面 400G 无桶净水器通用（汇通/陶氏/时代沃顿 1812-400 规格）"
+    }
+  },
+  {
+    "id": "water_purifier_ro_500g",
+    "type": "water_purifier",
+    "model": "Xiaomi-RO-500G",
+    "name": "Xiaomi 500G enhanced RO filter",
+    "unit": "piece",
+    "meta": {
+      "compatible": "Mi 500G / enhanced water purifier"
     }
   },
   {
