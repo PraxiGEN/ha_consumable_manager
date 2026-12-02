@@ -117,8 +117,6 @@ async def test_stock_coordinator(hass, monkeypatch) -> None:
     coord.async_set_quantity("a", 1)
     check("set_quantity 写入 options",
           entry.options[CONF_STOCK_ITEMS][0][CONF_QUANTITY] == 1)
-    # 回归：写入必须构造新 options——原地修改 entry.options 内部共享引用
-    # 会命中 HA 无变化检测（entry.options != options 判 False）跳过落盘。
     check("写入不原地污染旧 options 内部对象",
           _stock_item_ref[CONF_QUANTITY] == 5)
     coord.async_add_quantity("a", 2)  # 1+2=3

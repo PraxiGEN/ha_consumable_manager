@@ -157,7 +157,6 @@ class StockCoordinator(BaseCoordinator):
     @callback
     def async_set_quantity(self, item_id: str, value: int) -> None:
         """设置某库存项数量。"""
-        # 必须拷贝再改：原地改共享引用会使新旧 options 相等，HA 无变化检测跳过落盘
         items = self.items
         for idx, item in enumerate(items):
             if item[CONF_ITEM_ID] == item_id:
