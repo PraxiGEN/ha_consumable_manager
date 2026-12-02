@@ -1,5 +1,113 @@
 [
   {
+    "id": "battery_10440",
+    "type": "battery",
+    "model": "10440",
+    "name": "10440 Li-ion battery",
+    "unit": "cell",
+    "meta": {
+      "size": "10mm x 44mm",
+      "voltage": 3.7,
+      "chemistry": "Li-ion"
+    }
+  },
+  {
+    "id": "battery_14500",
+    "type": "battery",
+    "model": "14500",
+    "name": "14500 Li-ion battery",
+    "unit": "cell",
+    "meta": {
+      "size": "14mm x 50mm",
+      "voltage": 3.7,
+      "chemistry": "Li-ion"
+    }
+  },
+  {
+    "id": "battery_16340",
+    "type": "battery",
+    "model": "16340",
+    "name": "16340 Li-ion battery",
+    "unit": "cell",
+    "meta": {
+      "size": "16mm x 34mm",
+      "voltage": 3.7,
+      "chemistry": "Li-ion"
+    }
+  },
+  {
+    "id": "battery_18650",
+    "type": "battery",
+    "model": "18650",
+    "name": "18650 Li-ion battery",
+    "unit": "cell",
+    "meta": {
+      "size": "18mm x 65mm",
+      "voltage": 3.7,
+      "chemistry": "Li-ion"
+    }
+  },
+  {
+    "id": "battery_20700",
+    "type": "battery",
+    "model": "20700",
+    "name": "20700 Li-ion battery",
+    "unit": "cell",
+    "meta": {
+      "size": "20mm x 70mm",
+      "voltage": 3.7,
+      "chemistry": "Li-ion"
+    }
+  },
+  {
+    "id": "battery_21700",
+    "type": "battery",
+    "model": "21700",
+    "name": "21700 Li-ion battery",
+    "unit": "cell",
+    "meta": {
+      "size": "21mm x 70mm",
+      "voltage": 3.7,
+      "chemistry": "Li-ion"
+    }
+  },
+  {
+    "id": "battery_26650",
+    "type": "battery",
+    "model": "26650",
+    "name": "26650 Li-ion battery",
+    "unit": "cell",
+    "meta": {
+      "size": "26mm x 65mm",
+      "voltage": 3.7,
+      "chemistry": "Li-ion"
+    }
+  },
+  {
+    "id": "battery_2cr5",
+    "type": "battery",
+    "model": "2CR5",
+    "name": "2CR5 6V battery",
+    "unit": "grain",
+    "meta": {
+      "size": "45mm x 17mm x 13mm",
+      "voltage": 6,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_4lr44",
+    "type": "battery",
+    "model": "4LR44",
+    "name": "4LR44 6V battery",
+    "unit": "cell",
+    "meta": {
+      "size": "13mm x 25mm",
+      "voltage": 6,
+      "chemistry": "Alkaline"
+    }
+  },
+  {
     "id": "battery_9v",
     "type": "battery",
     "model": "9V",
@@ -22,6 +130,18 @@
       "voltage": 12,
       "chemistry": "Alkaline",
       "alias": "23A, MN21, V23GA"
+    }
+  },
+  {
+    "id": "battery_a27",
+    "type": "battery",
+    "model": "A27",
+    "name": "A27 12V battery",
+    "unit": "cell",
+    "meta": {
+      "size": "28mm x 8mm",
+      "voltage": 12,
+      "chemistry": "Alkaline"
     }
   },
   {
@@ -75,6 +195,54 @@
     }
   },
   {
+    "id": "battery_cr1025",
+    "type": "battery",
+    "model": "CR1025",
+    "name": "Button cell CR1025",
+    "unit": "grain",
+    "meta": {
+      "size": "10mm x 2.5mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr1216",
+    "type": "battery",
+    "model": "CR1216",
+    "name": "Button cell CR1216",
+    "unit": "grain",
+    "meta": {
+      "size": "12mm x 1.6mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr1220",
+    "type": "battery",
+    "model": "CR1220",
+    "name": "Button cell CR1220",
+    "unit": "grain",
+    "meta": {
+      "size": "12mm x 2.0mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr1225",
+    "type": "battery",
+    "model": "CR1225",
+    "name": "Button cell CR1225",
+    "unit": "grain",
+    "meta": {
+      "size": "12mm x 2.5mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
     "id": "battery_cr123a",
     "type": "battery",
     "model": "CR123A",
@@ -82,6 +250,18 @@
     "unit": "grain",
     "meta": {
       "size": "17mm x 34.5mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr1616",
+    "type": "battery",
+    "model": "CR1616",
+    "name": "Button cell CR1616",
+    "unit": "grain",
+    "meta": {
+      "size": "16mm x 1.6mm",
       "voltage": 3,
       "chemistry": "Li-Mn"
     }
@@ -106,6 +286,18 @@
     "unit": "grain",
     "meta": {
       "size": "16mm x 3.2mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr2",
+    "type": "battery",
+    "model": "CR2",
+    "name": "CR2 battery",
+    "unit": "grain",
+    "meta": {
+      "size": "15.6mm x 27mm",
       "voltage": 3,
       "chemistry": "Li-Mn"
     }
@@ -147,6 +339,30 @@
     }
   },
   {
+    "id": "battery_cr2330",
+    "type": "battery",
+    "model": "CR2330",
+    "name": "Button cell CR2330",
+    "unit": "grain",
+    "meta": {
+      "size": "23mm x 3.0mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr2354",
+    "type": "battery",
+    "model": "CR2354",
+    "name": "Button cell CR2354",
+    "unit": "grain",
+    "meta": {
+      "size": "23mm x 5.4mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
     "id": "battery_cr2430",
     "type": "battery",
     "model": "CR2430",
@@ -180,6 +396,42 @@
     "meta": {
       "size": "24.5mm x 7.7mm",
       "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr3032",
+    "type": "battery",
+    "model": "CR3032",
+    "name": "Button cell CR3032",
+    "unit": "grain",
+    "meta": {
+      "size": "30mm x 3.2mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr927",
+    "type": "battery",
+    "model": "CR927",
+    "name": "Button cell CR927",
+    "unit": "grain",
+    "meta": {
+      "size": "9mm x 2.7mm",
+      "voltage": 3,
+      "chemistry": "Li-Mn"
+    }
+  },
+  {
+    "id": "battery_cr_p2",
+    "type": "battery",
+    "model": "CR-P2",
+    "name": "CR-P2 6V battery",
+    "unit": "grain",
+    "meta": {
+      "size": "36mm x 20mm x 14mm",
+      "voltage": 6,
       "chemistry": "Li-Mn"
     }
   },
@@ -223,6 +475,18 @@
     }
   },
   {
+    "id": "battery_lr43",
+    "type": "battery",
+    "model": "LR43",
+    "name": "Button cell LR43",
+    "unit": "grain",
+    "meta": {
+      "size": "11.6mm x 3.8mm",
+      "voltage": 1.5,
+      "chemistry": "Alkaline"
+    }
+  },
+  {
     "id": "battery_lr44",
     "type": "battery",
     "model": "LR44",
@@ -233,6 +497,66 @@
       "voltage": 1.5,
       "chemistry": "Alkaline",
       "alias": "AG13, A76, LR1154, SR44"
+    }
+  },
+  {
+    "id": "battery_lr54",
+    "type": "battery",
+    "model": "LR54",
+    "name": "Button cell LR54",
+    "unit": "grain",
+    "meta": {
+      "size": "11mm x 3.1mm",
+      "voltage": 1.5,
+      "chemistry": "Alkaline"
+    }
+  },
+  {
+    "id": "battery_lr626",
+    "type": "battery",
+    "model": "LR626",
+    "name": "Button cell LR626",
+    "unit": "grain",
+    "meta": {
+      "size": "6.8mm x 2.6mm",
+      "voltage": 1.5,
+      "chemistry": "Alkaline"
+    }
+  },
+  {
+    "id": "battery_sr1120sw",
+    "type": "battery",
+    "model": "SR1120SW",
+    "name": "Button cell SR1120SW",
+    "unit": "grain",
+    "meta": {
+      "size": "11mm x 2.1mm",
+      "voltage": 1.55,
+      "chemistry": "Silver oxide"
+    }
+  },
+  {
+    "id": "battery_sr1130sw",
+    "type": "battery",
+    "model": "SR1130SW",
+    "name": "Button cell SR1130SW",
+    "unit": "grain",
+    "meta": {
+      "size": "11mm x 3.1mm",
+      "voltage": 1.55,
+      "chemistry": "Silver oxide"
+    }
+  },
+  {
+    "id": "battery_sr1216sw",
+    "type": "battery",
+    "model": "SR1216SW",
+    "name": "Button cell SR1216SW",
+    "unit": "grain",
+    "meta": {
+      "size": "12mm x 1.6mm",
+      "voltage": 1.55,
+      "chemistry": "Silver oxide"
     }
   },
   {
@@ -272,6 +596,42 @@
       "voltage": 1.55,
       "chemistry": "Silver Oxide",
       "alias": "377, AG1, LR66"
+    }
+  },
+  {
+    "id": "battery_sr920sw",
+    "type": "battery",
+    "model": "SR920SW",
+    "name": "Button cell SR920SW",
+    "unit": "grain",
+    "meta": {
+      "size": "9.5mm x 2.1mm",
+      "voltage": 1.55,
+      "chemistry": "Silver oxide"
+    }
+  },
+  {
+    "id": "battery_sr927sw",
+    "type": "battery",
+    "model": "SR927SW",
+    "name": "Button cell SR927SW",
+    "unit": "grain",
+    "meta": {
+      "size": "9.5mm x 2.7mm",
+      "voltage": 1.55,
+      "chemistry": "Silver oxide"
+    }
+  },
+  {
+    "id": "battery_sr936sw",
+    "type": "battery",
+    "model": "SR936SW",
+    "name": "Button cell SR936SW",
+    "unit": "grain",
+    "meta": {
+      "size": "9.5mm x 3.6mm",
+      "voltage": 1.55,
+      "chemistry": "Silver oxide"
     }
   },
   {

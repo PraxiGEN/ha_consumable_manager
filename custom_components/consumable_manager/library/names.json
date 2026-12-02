@@ -26,6 +26,42 @@
     }
   },
   "consumables": {
+    "battery_10440": {
+      "en": "10440 Li-ion battery",
+      "zh-Hans": "10440 锂离子电池"
+    },
+    "battery_14500": {
+      "en": "14500 Li-ion battery",
+      "zh-Hans": "14500 锂离子电池"
+    },
+    "battery_16340": {
+      "en": "16340 Li-ion battery",
+      "zh-Hans": "16340 锂离子电池"
+    },
+    "battery_18650": {
+      "en": "18650 Li-ion battery",
+      "zh-Hans": "18650 锂离子电池"
+    },
+    "battery_20700": {
+      "en": "20700 Li-ion battery",
+      "zh-Hans": "20700 锂离子电池"
+    },
+    "battery_21700": {
+      "en": "21700 Li-ion battery",
+      "zh-Hans": "21700 锂离子电池"
+    },
+    "battery_26650": {
+      "en": "26650 Li-ion battery",
+      "zh-Hans": "26650 锂离子电池"
+    },
+    "battery_2cr5": {
+      "en": "2CR5 6V battery",
+      "zh-Hans": "2CR5 6V 电池"
+    },
+    "battery_4lr44": {
+      "en": "4LR44 6V battery",
+      "zh-Hans": "4LR44 6V 电池"
+    },
     "battery_9v": {
       "zh-Hans": "9V 方块电池",
       "en": "9V battery"
@@ -33,6 +69,10 @@
     "battery_a23": {
       "zh-Hans": "A23 12V 电池",
       "en": "A23 12V battery"
+    },
+    "battery_a27": {
+      "en": "A27 12V battery",
+      "zh-Hans": "A27 12V 电池"
     },
     "battery_aa": {
       "zh-Hans": "5号电池 AA",
@@ -50,9 +90,29 @@
       "zh-Hans": "2号电池 C",
       "en": "C size battery"
     },
+    "battery_cr1025": {
+      "en": "Button cell CR1025",
+      "zh-Hans": "纽扣电池 CR1025"
+    },
+    "battery_cr1216": {
+      "en": "Button cell CR1216",
+      "zh-Hans": "纽扣电池 CR1216"
+    },
+    "battery_cr1220": {
+      "en": "Button cell CR1220",
+      "zh-Hans": "纽扣电池 CR1220"
+    },
+    "battery_cr1225": {
+      "en": "Button cell CR1225",
+      "zh-Hans": "纽扣电池 CR1225"
+    },
     "battery_cr123a": {
       "zh-Hans": "CR123A 电池",
       "en": "CR123A battery"
+    },
+    "battery_cr1616": {
+      "en": "Button cell CR1616",
+      "zh-Hans": "纽扣电池 CR1616"
     },
     "battery_cr1620": {
       "zh-Hans": "纽扣电池 CR1620",
@@ -61,6 +121,10 @@
     "battery_cr1632": {
       "zh-Hans": "纽扣电池 CR1632",
       "en": "Button cell CR1632"
+    },
+    "battery_cr2": {
+      "en": "CR2 battery",
+      "zh-Hans": "CR2 电池"
     },
     "battery_cr2016": {
       "zh-Hans": "纽扣电池 CR2016",
@@ -74,6 +138,14 @@
       "zh-Hans": "纽扣电池 CR2032",
       "en": "Button cell CR2032"
     },
+    "battery_cr2330": {
+      "en": "Button cell CR2330",
+      "zh-Hans": "纽扣电池 CR2330"
+    },
+    "battery_cr2354": {
+      "en": "Button cell CR2354",
+      "zh-Hans": "纽扣电池 CR2354"
+    },
     "battery_cr2430": {
       "zh-Hans": "纽扣电池 CR2430",
       "en": "Button cell CR2430"
@@ -85,6 +157,18 @@
     "battery_cr2477": {
       "zh-Hans": "纽扣电池 CR2477",
       "en": "Button cell CR2477"
+    },
+    "battery_cr3032": {
+      "en": "Button cell CR3032",
+      "zh-Hans": "纽扣电池 CR3032"
+    },
+    "battery_cr927": {
+      "en": "Button cell CR927",
+      "zh-Hans": "纽扣电池 CR927"
+    },
+    "battery_cr_p2": {
+      "en": "CR-P2 6V battery",
+      "zh-Hans": "CR-P2 6V 电池"
     },
     "battery_d": {
       "zh-Hans": "1号电池 D",
@@ -98,9 +182,33 @@
       "zh-Hans": "纽扣电池 LR41 (AG3)",
       "en": "Button cell LR41 (AG3)"
     },
+    "battery_lr43": {
+      "en": "Button cell LR43",
+      "zh-Hans": "纽扣电池 LR43"
+    },
     "battery_lr44": {
       "zh-Hans": "纽扣电池 LR44 (AG13)",
       "en": "Button cell LR44 (AG13)"
+    },
+    "battery_lr54": {
+      "en": "Button cell LR54",
+      "zh-Hans": "纽扣电池 LR54"
+    },
+    "battery_lr626": {
+      "en": "Button cell LR626",
+      "zh-Hans": "纽扣电池 LR626"
+    },
+    "battery_sr1120sw": {
+      "en": "Button cell SR1120SW",
+      "zh-Hans": "纽扣电池 SR1120SW"
+    },
+    "battery_sr1130sw": {
+      "en": "Button cell SR1130SW",
+      "zh-Hans": "纽扣电池 SR1130SW"
+    },
+    "battery_sr1216sw": {
+      "en": "Button cell SR1216SW",
+      "zh-Hans": "纽扣电池 SR1216SW"
     },
     "battery_sr44sw": {
       "zh-Hans": "纽扣电池 SR44SW (357)",
@@ -113,6 +221,18 @@
     "battery_sr626sw": {
       "zh-Hans": "纽扣电池 SR626SW (377)",
       "en": "Button cell SR626SW (377)"
+    },
+    "battery_sr920sw": {
+      "en": "Button cell SR920SW",
+      "zh-Hans": "纽扣电池 SR920SW"
+    },
+    "battery_sr927sw": {
+      "en": "Button cell SR927SW",
+      "zh-Hans": "纽扣电池 SR927SW"
+    },
+    "battery_sr936sw": {
+      "en": "Button cell SR936SW",
+      "zh-Hans": "纽扣电池 SR936SW"
     },
     "filter_3m_kj306f_hepa": {
       "zh-Hans": "3M KJ306F 空气净化器复合滤芯",
