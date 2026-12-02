@@ -6,7 +6,7 @@
 
 [![Release](https://img.shields.io/github/v/release/PraxiGEN/ha_consumable_manager)](https://github.com/PraxiGEN/ha_consumable_manager/releases)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/PraxiGEN/ha_consumable_manager/blob/main/LICENSE)
-[![HACS](https://img.shields.io/badge/HACS-Default-blue.svg)](https://github.com/hacs/integration)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Available-blue.svg)](https://www.hacs.xyz/docs/marketplace/)
 
 ## Consumable Manager is more than an inventory counter — it combines "device consumable status monitoring, stock management, replacement to-dos, due-date reminder notifications, and automation services" into one complete household consumable lifecycle management system. All data is processed locally and offline, with no dependency on any cloud service.
 
@@ -49,27 +49,32 @@
 
 ## 📦 Installation
 
-### Using [HACS](https://hacs.xyz/) (Recommended)
+### Via Marketplace (Recommended)
 
- One-click installation from HACS: 
+> Since Home Assistant **2026.11**, HACS has been built into Home Assistant as the native **Marketplace**, found under **Settings > Marketplace** — no separate installation needed.
 
-[![Open your Home Assistant instance and open the Consumable Manager inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=PraxiGEN&repository=ha_consumable_manager&category=integration)
+One-click installation:
+
+[![Open Consumable Manager in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PraxiGEN&repository=ha_consumable_manager&category=integration)
 
 **Or manually:**
 
-1. Open Home Assistant
-2. Go to HACS
-3. In the search box, type **"Consumable Manager"**
-4. Click "Download"
+1. Open Home Assistant and go to **Settings > Marketplace**
+2. Search for **"Consumable Manager"** (or 耗材管理器)
+3. Open the details page and click **Install**
+4. After installation you'll go straight to the setup wizard — just follow the prompts
 
-### Manual installation
+> Restart after installation or update only when Home Assistant prompts you to.
 
-1. Download the latest release:
+### Manual installation (offline / no marketplace)
+
+1. Download the latest Release:
 ```yaml
 https://github.com/PraxiGEN/ha_consumable_manager
 ```
 2. Extract and place the `custom_components/consumable_manager` folder into Home Assistant's `custom_components` directory
 3. Restart Home Assistant
+4. Go to **Settings > Devices & Services > Add Integration**, search for **Consumable Manager** to finish setup
 
 ## 📖 Documentation
 - [🚀 Detailed Configuration & Usage Guide (md/DOCS.md)](md/DOCS.md)
