@@ -113,9 +113,12 @@ async def test_stock_coordinator(hass, monkeypatch) -> None:
           coord.entity_signature == ("a", "b", "stock_status"))
     check("items_for_type battery", coord.items_for_type("battery") == ["a"])
     check("stock_status = 库存不足", coord.stock_status == STATE_LOW_STOCK)
+    _stock_item_ref = entry.options[CONF_STOCK_ITEMS][0]
     coord.async_set_quantity("a", 1)
     check("set_quantity 写入 options",
           entry.options[CONF_STOCK_ITEMS][0][CONF_QUANTITY] == 1)
+    check("写入不原地污染旧 options 内部对象",
+          _stock_item_ref[CONF_QUANTITY] == 5)
     coord.async_add_quantity("a", 2)  # 1+2=3
     check("add_quantity", coord.quantity("a") == 3)
     await coord._async_refresh()
