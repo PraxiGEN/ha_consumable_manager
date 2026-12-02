@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file.
 
+<!-- Update rule: update this file only for substantial releases (feat/minor); patch versions are not recorded individually and are covered automatically by GitHub Releases' generate_release_notes. -->
+
 ## 0.1.20 — 2026-11-11
 
 Fix: after replacing a consumable the to-do was checked off automatically, but stock was never deducted.
