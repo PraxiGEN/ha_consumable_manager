@@ -23,34 +23,66 @@ jobs:
           script: |
             const headSha = context.payload.workflow_run.head_sha;
             const { data } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
-              owner: context.repo.owner, repo: context.repo.repo, commit_sha: headSha
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: headSha
             });
             const open = data.find(pr => pr.state === 'open');
-            if (!open) { core.setFailed('未找到关联的 open PR'); return; }
+            if (!open) {
+              core.setFailed('未找到关联的 open PR');
+              return;
+            }
             core.setOutput('number', open.number);
             core.setOutput('body', open.body || '');
 
-      - name: Detect and apply label
+      - name: Detect change type and sync label
         uses: actions/github-script@v7
         env:
           PR_BODY: ${{ steps.pr.outputs.body }}
         with:
           script: |
             const body = process.env.PR_BODY || '';
-            const m = body.match(/\[x\].*(bugfix|new feature|refactor|breaking|docs):/);
-            if (!m) { core.setFailed('No change type selected'); return; }
-            const labels = { bugfix:'🐛 Bug Fix', 'new feature':'✨ Feature',
-              refactor:'🔧 Refactor', breaking:'⚠️ Breaking', docs:'📝 Docs' };
-            const label = labels[m[1]];
+            const match = body.match(/\[x\].*(bugfix|new feature|refactor|breaking|docs):/);
+            if (!match) {
+              core.setFailed('No change type selected');
+              return;
+            }
+            const type = match[1];
+            const labels = {
+              'bugfix': '🐛 Bug Fix',
+              'new feature': '✨ Feature',
+              'refactor': '🔧 Refactor',
+              'breaking': '⚠️ Breaking',
+              'docs': '📝 Docs'
+            };
+            const label = labels[type];
+            if (!label) {
+              core.setFailed(`Invalid type: ${type}`);
+              return;
+            }
             const prNumber = Number(${{ steps.pr.outputs.number }});
-            const { data: cur } = await github.rest.issues.listLabelsOnIssue({
-              owner: context.repo.owner, repo: context.repo.repo, issue_number: prNumber
+            const { data: current } = await github.rest.issues.listLabelsOnIssue({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber
             });
+            // 严格性：无条件先清其他类型 label，再补目标 label，保证全局唯一。
+            // 母板此处为「目标已存在则 return」的短路，会在残留旧 label 时漏清。
             for (const old of Object.values(labels)) {
-              if (old !== label && cur.some(l => l.name === old)) {
-                await github.rest.issues.removeLabel({ owner: context.repo.owner,
-                  repo: context.repo.repo, issue_number: prNumber, name: old });
+              if (old !== label && current.some(l => l.name === old)) {
+                core.info(`Removing old label: ${old}`);
+                await github.rest.issues.removeLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: prNumber,
+                  name: old
+                });
               }
             }
-            await github.rest.issues.addLabels({ owner: context.repo.owner,
-              repo: context.repo.repo, issue_number: prNumber, labels: [label] });
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+              labels: [label]
+            });
+            core.info(`Label updated: ${label}`);
