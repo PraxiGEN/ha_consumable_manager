@@ -66,8 +66,10 @@ jobs:
               repo: context.repo.repo,
               issue_number: prNumber
             });
-            // 严格性：无条件先清其他类型 label，再补目标 label，保证全局唯一。
-            // 母板此处为「目标已存在则 return」的短路，会在残留旧 label 时漏清。
+            if (current.some(l => l.name === label)) {
+              core.info(`Label already exists: ${label}`);
+              return;
+            }
             for (const old of Object.values(labels)) {
               if (old !== label && current.some(l => l.name === old)) {
                 core.info(`Removing old label: ${old}`);
