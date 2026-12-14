@@ -48,7 +48,7 @@ jobs:
           git checkout origin/main -- tools/
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
