@@ -97,7 +97,7 @@ async def _async_no_translations(hass) -> dict:
 
 def _patch_translations(monkeypatch) -> None:
     """把 config_flow 模块的翻译读取替成空（不经真实 loader）。"""
-    monkeypatch.setattr(_cf, "_get_translations", _async_no_translations)
+    monkeypatch.setattr(_cf, "_async_get_translations", _async_no_translations)
 
 
 def _zh(hass) -> None:
