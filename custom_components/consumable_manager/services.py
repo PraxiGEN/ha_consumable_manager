@@ -11,7 +11,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service import SupportsResponse
 
-from . import bindings
+from .storage import bindings
 from .const import (
     CONF_CONSUMABLE_ID,
     CONF_GROUP_ID,
@@ -49,8 +49,9 @@ def _svc_error(key: str, **placeholders: Any) -> ServiceValidationError:
             {k: str(v) for k, v in placeholders.items()} if placeholders else None
         ),
     )
-
 # ---- 定位辅助 ----
+
+
 def _type_coordinators( hass: HomeAssistant, ) -> list[ConsumableTypeCoordinator]:
     """全部耗材类型条目的协调器（经 entry.runtime_data 定位）。"""
     result: list[ConsumableTypeCoordinator] = []
@@ -64,12 +65,14 @@ def _type_coordinators( hass: HomeAssistant, ) -> list[ConsumableTypeCoordinator
             result.append(coord)
     return result
 
-async def _refresh_coordinator_libraries(hass: HomeAssistant) -> None:
+
+async def _async_refresh_coordinator_libraries(hass: HomeAssistant) -> None:
     """写库后：重新加载合并库并更新全部类型协调器的库引用。"""
     library = await async_load_library(hass)
     for coord in _type_coordinators(hass):
         coord.update_library(library)
         await coord.async_request_refresh()
+
 
 def _coerce_item_id( hass: HomeAssistant, raw: str | None ) -> str | None:
     """把库存项选择框的值规整为 item_id（实体选择器 → 属性/注册表反查）。"""
@@ -88,6 +91,7 @@ def _coerce_item_id( hass: HomeAssistant, raw: str | None ) -> str | None:
         uid = str(reg_entry.unique_id)
         return uid.split("_", 1)[1] if "_" in uid else raw
     return raw
+
 
 def _resolve_group_id(
     hass: HomeAssistant, value: str | None
@@ -111,9 +115,10 @@ def _resolve_group_id(
             if uid in (f"{eid}_grp_{gid}", f"{eid}_grpdata_{gid}"):
                 return gid
     return None
-
 # ---- 服务：实体耗材绑定 ----
-async def _resolve_consumable(
+
+
+async def _async_resolve_consumable(
     hass: HomeAssistant,
     library: Library,
     consumable_id: str | None,
@@ -127,6 +132,7 @@ async def _resolve_consumable(
             "consumable_not_found", consumable_id=consumable_id
         )
     return consumable, "manual"
+
 
 def _link_stock_item(hass: HomeAssistant,
     item_id: str,
@@ -151,6 +157,7 @@ def _link_stock_item(hass: HomeAssistant,
     options[CONF_STOCK_ITEMS] = items
     hass.config_entries.async_update_entry(stock.entry, options=options)
 
+
 async def async_bind_entity( hass: HomeAssistant, call: ServiceCall ) -> dict[str, Any]:
     """绑定实体到耗材（纯映射，写入独立绑定层，与类型条目彻底解耦）。"""
     entity_id = call.data.get("entity_id")
@@ -172,7 +179,7 @@ async def async_bind_entity( hass: HomeAssistant, call: ServiceCall ) -> dict[st
                 consumable_id = str(item[CONF_CONSUMABLE_ID])
                 inherited = True
     library = await async_load_library(hass)
-    consumable, matched_by = await _resolve_consumable(
+    consumable, matched_by = await _async_resolve_consumable(
         hass, library, consumable_id
     )
     if inherited:
@@ -192,7 +199,8 @@ async def async_bind_entity( hass: HomeAssistant, call: ServiceCall ) -> dict[st
         "item_id": item_id,
     }
 
-async def _collect_bindings(
+
+async def _async_collect_bindings(
     hass: HomeAssistant,
     library: Library,
     entity_id: str | None = None,
@@ -240,6 +248,7 @@ async def _collect_bindings(
         )
     return result
 
+
 async def async_query_binding(hass: HomeAssistant,
     call: ServiceCall,
 ) -> dict[str, Any]:
@@ -248,10 +257,11 @@ async def async_query_binding(hass: HomeAssistant,
     consumable_id = call.data.get("consumable_id")
     item_id = _coerce_item_id(hass, call.data.get("item"))
     library = await async_load_library(hass)
-    found = await _collect_bindings(
+    found = await _async_collect_bindings(
         hass, library, entity_id, consumable_id, item_id
     )
     return {"bindings": found}
+
 
 async def async_unbind_entity(hass: HomeAssistant,
     call: ServiceCall,
@@ -273,8 +283,9 @@ async def async_unbind_entity(hass: HomeAssistant,
         ),
         "unbound_count": 1 if removed_cid else 0,
     }
-
 # ---- 服务：添加耗材 / 设备映射（写入用户库，本地覆盖层） ----
+
+
 async def async_add_consumable(hass: HomeAssistant,
     call: ServiceCall,
 ) -> dict[str, Any]:
@@ -305,7 +316,7 @@ async def async_add_consumable(hass: HomeAssistant,
         )
     except LibraryError as err:
         raise _svc_error("user_library_write_failed", message=err) from err
-    await _refresh_coordinator_libraries(hass)
+    await _async_refresh_coordinator_libraries(hass)
     return {
         "consumable_id": cid,
         "added": {
@@ -318,6 +329,7 @@ async def async_add_consumable(hass: HomeAssistant,
         },
         "path": str(user_library_path(hass)),
     }
+
 
 async def async_add_type( hass: HomeAssistant, call: ServiceCall ) -> dict[str, Any]:
     """添加自定义类型到用户库（新建语义，禁止覆盖；meta 需通过 parse_type 校验）。"""
@@ -365,7 +377,7 @@ async def async_add_type( hass: HomeAssistant, call: ServiceCall ) -> dict[str, 
         "default_threshold_unit": threshold_unit,
     }
     await async_write_user_type(hass, key, meta)
-    await _refresh_coordinator_libraries(hass)
+    await _async_refresh_coordinator_libraries(hass)
     return {"type_key": key, "added": meta, "path": str(user_library_path(hass))}
 
 # ---- 服务：查询数据（统一数据出口，必须指定 data_type）----
@@ -412,6 +424,7 @@ async def async_query_data(hass: HomeAssistant,
             library, locale, consumable_type=consumable_type)}
     return {}
 
+
 def _query_stock(hass: HomeAssistant) -> list[dict[str, Any]]:
     """库存条目数据：逐个库存协调器，输出库存项 + 低库存状态。"""
     result: list[dict[str, Any]] = []
@@ -442,6 +455,7 @@ def _query_stock(hass: HomeAssistant) -> list[dict[str, Any]]:
                 ],
             })
     return result
+
 
 def _query_type_entries(
     hass: HomeAssistant, entry_id: str | None = None
@@ -474,6 +488,7 @@ def _query_type_entries(
             ],
         })
     return result
+
 
 def _query_group_data(
     hass: HomeAssistant,
@@ -516,6 +531,7 @@ def _query_group_data(
             })
     return result
 
+
 def _query_types(
     library: Library, locale: str | None
 ) -> list[dict[str, Any]]:
@@ -534,6 +550,7 @@ def _query_types(
             "default_threshold_unit": meta.default_threshold_unit,
         })
     return result
+
 
 def _query_consumables(
     library: Library, locale: str | None,
@@ -554,9 +571,10 @@ def _query_consumables(
         }
         for c in consumables
     ]
-
 # ---- 服务：库存调整 / 标记更换 ----
-async def _adjust_stock(hass: HomeAssistant,
+
+
+async def _async_adjust_stock(hass: HomeAssistant,
     call: ServiceCall,
     delta: int,
 ) -> dict[str, Any]:
@@ -572,6 +590,7 @@ async def _adjust_stock(hass: HomeAssistant,
     await coord.async_request_refresh()
     return {"item_id": item_id, "quantity": coord.quantity(item_id)}
 
+
 async def async_adjust_stock(
     hass: HomeAssistant, call: ServiceCall
 ) -> dict[str, Any]:
@@ -579,7 +598,7 @@ async def async_adjust_stock(
     action = call.data.get("action", "add")
     quantity = int(call.data.get("quantity", 0))
     delta = -quantity if action == "consume" else quantity
-    return await _adjust_stock(hass, call, delta)
+    return await _async_adjust_stock(hass, call, delta)
 
 # ---- 注册 ----
 _SERVICES: tuple[tuple[str, Any, SupportsResponse], ...] = (
@@ -596,12 +615,12 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     """注册全部服务（schema 由 services.yaml 驱动，custom_value 手输自定义类型）。"""
     for name, func, supports_response in _SERVICES:
         # HA 调用处理函数只传 call 单参；闭包绑定 hass 适配 (hass, call) 签名。
-        async def _handler(call: ServiceCall, _func: Any = func) -> Any:
+        async def _async_handler(call: ServiceCall, _func: Any = func) -> Any:
             return await _func(hass, call)
 
         hass.services.async_register(
             DOMAIN,
             name,
-            _handler,
+            _async_handler,
             supports_response=supports_response,
         )

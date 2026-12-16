@@ -84,6 +84,7 @@
         "replace_needed": "Replace the consumable.",
         "last_replaced": "Last replaced",
         "consumables": "Consumables",
+        "replace_history": "Replacement history",
         "desc_area": "Area",
         "desc_device": "Device",
         "desc_entity": "Entity",
