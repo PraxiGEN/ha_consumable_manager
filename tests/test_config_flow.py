@@ -231,9 +231,9 @@ async def test_options_flow(hass, monkeypatch) -> None:
     res_menu = await oflow.async_step_add_item()
     check("添加库存为表单", res_menu["type"] == "form"
           and res_menu["step_id"] == "add_item")
-    labels = await oflow._type_labels()
+    labels = await oflow._async_type_labels()
     check("关联类型无未关联", "none" not in labels)
-    lib = await oflow._library()
+    lib = await oflow._async_library()
     check("关联类型含库类型", set(labels) == set(lib.types))
     res_branch = await oflow.async_step_add_item({
         CONF_ITEM_TYPE: "filter", CONF_ADD_METHOD: ADD_METHOD_CONSUMABLE,
@@ -247,7 +247,7 @@ async def test_options_flow(hass, monkeypatch) -> None:
     check("自定义耗材分支", res_branch2["type"] == "form"
           and res_branch2["step_id"] == "custom_stock_item")
     check("自定义前置类型已保存", oflow._item_type == "battery")
-    library = await oflow._library()
+    library = await oflow._async_library()
     filtered = [c.id for c in oflow._consumables_for_type(library, "filter")]
     known_filters = {
         "filter_generic_pm25", "filter_hepa13",
@@ -327,7 +327,7 @@ async def test_options_flow(hass, monkeypatch) -> None:
     check("缺单位用户库条目存在", written_nu is not None)
     check("缺单位兜底为 piece", written_nu["unit"] == "piece")
     oflow._library_cache = None  # 清缓存重新加载，读入刚写入的用户库
-    lib_after = await oflow._library()
+    lib_after = await oflow._async_library()
     check("缺单位自定义耗材可查",
           lib_after.get("battery_nounit") is not None
           and lib_after.get("battery_nounit").unit == "piece")
@@ -759,8 +759,8 @@ async def test_custom_entity_flow(hass, monkeypatch) -> None:
     syn_b = custom_consumable_entity_id("batx", gb[CONF_GROUP_ID])
     check("绑定写入 Store 层",
           bindings.get_binding(oflow.hass, syn_b) == "battery_cr2032")
-    library = await oflow._library()
-    labels = await oflow._type_labels()
+    library = await oflow._async_library()
+    labels = await oflow._async_type_labels()
     opts = oflow._consumable_options(
         oflow._consumables_for_type(library, "battery"), labels,
         hass.config.language)
