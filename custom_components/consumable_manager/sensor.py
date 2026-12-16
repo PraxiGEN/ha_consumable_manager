@@ -210,8 +210,7 @@ class ReplaceStatusSensor(
 
     @property
     def native_value(self) -> str | None:
-        # 对齐 HA 官方 group sensor（mode=all）：任一成员失效（unknown 或
-        # unavailable）不出状态值，组状态呈 unknown，失效清单见属性。
+        # 对齐官方 group sensor：任一成员失效即组状态 unknown（失效清单见属性）。
         if self.coordinator.group_has_invalid_member(
             _live_group(self.coordinator, self._group)
         ):
@@ -227,8 +226,7 @@ class ReplaceStatusSensor(
 
     @property
     def available(self) -> bool:
-        # 对齐 HA 官方 group sensor：任一成员可用即组可用，全部成员
-        # unavailable/不存在才不可用（unknown 成员不算不可用侧）。
+        # 对齐官方 group sensor：任一成员可用即组可用，全部失效才不可用。
         return not self.coordinator.group_all_unavailable(
             _live_group(self.coordinator, self._group)
         )
