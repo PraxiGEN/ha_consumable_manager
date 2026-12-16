@@ -37,6 +37,7 @@ from .coordinator import (
     REPLACE_STATES,
     STATE_LOW_STOCK,
     STATE_OK,
+    STATE_REPLACE_NEEDED,
     STOCK_STATES,
     StockCoordinator,
 )
@@ -64,6 +65,7 @@ def _data_sensor_name(coordinator, group: dict[str, Any]) -> str:
         return str(base)
     sep = "" if not suffix.isascii() else " "
     return f"{base}{sep}{suffix}"
+
 
 def _live_group(
     coordinator: ConsumableTypeCoordinator, group: dict[str, Any]
@@ -101,6 +103,7 @@ def build_item_description(item: dict) -> SensorEntityDescription:
         native_unit_of_measurement=item.get(CONF_UNIT) or None,
         state_class=SensorStateClass.MEASUREMENT,
     )
+
 
 class StockItemSensor(CoordinatorEntity[StockCoordinator], SensorEntity):
     """库存实体：主状态 = 某个库存项的数量。"""
@@ -152,6 +155,7 @@ class StockItemSensor(CoordinatorEntity[StockCoordinator], SensorEntity):
             return None
         return resolve_unit(unit, self.coordinator.labels)
 
+
 class StockStatusSensor(CoordinatorEntity[StockCoordinator], SensorEntity):
     """库存汇总实体：主状态 = 正常 / 库存不足（枚举）。"""
 
@@ -178,6 +182,7 @@ class StockStatusSensor(CoordinatorEntity[StockCoordinator], SensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return self.coordinator.status_attributes()
+
 
 class ReplaceStatusSensor(
     CoordinatorEntity[ConsumableTypeCoordinator], SensorEntity
@@ -214,9 +219,18 @@ class ReplaceStatusSensor(
         return self.coordinator.type_icon
 
     @property
+    def available(self) -> bool:
+        group = _live_group(self.coordinator, self._group)
+        return (
+            self.coordinator.group_status(group) == STATE_REPLACE_NEEDED
+            or self.coordinator.group_has_valid_readings(group)
+        )
+
+    @property
     def extra_state_attributes(self) -> dict:
         return self.coordinator.group_attributes(
             _live_group(self.coordinator, self._group))
+
 
 class GroupDataSensor(
     CoordinatorEntity[ConsumableTypeCoordinator], SensorEntity
@@ -278,6 +292,7 @@ class GroupDataSensor(
             "consumable_type": data.get("consumable_type"),
             "bound_entity_data": bound,
         }
+
 
 class CustomConsumableSensor(
     CoordinatorEntity[ConsumableTypeCoordinator], SensorEntity
