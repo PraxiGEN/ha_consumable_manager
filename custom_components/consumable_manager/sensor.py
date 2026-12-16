@@ -37,7 +37,6 @@ from .coordinator import (
     REPLACE_STATES,
     STATE_LOW_STOCK,
     STATE_OK,
-    STATE_REPLACE_NEEDED,
     STOCK_STATES,
     StockCoordinator,
 )
@@ -210,8 +209,12 @@ class ReplaceStatusSensor(
         )
 
     @property
-    def native_value(self) -> str:
-        return self.coordinator.group_status(_live_group(self.coordinator, self._group))
+    def native_value(self) -> str | None:
+        group = _live_group(self.coordinator, self._group)
+        # 成员未知 → 状态未知（对齐 HA 聚合惯例），不可用场景由 available 呈现
+        if self.coordinator.group_unknown(group):
+            return None
+        return self.coordinator.group_status(group)
 
     @property
     def icon(self) -> str:
@@ -220,11 +223,9 @@ class ReplaceStatusSensor(
 
     @property
     def available(self) -> bool:
-        group = _live_group(self.coordinator, self._group)
-        return (
-            self.coordinator.group_status(group) == STATE_REPLACE_NEEDED
-            or self.coordinator.group_has_valid_readings(group)
-        )
+        """组内任一成员 unavailable → 实体 unavailable（与组数据传感器统一口径）。"""
+        return not self.coordinator.group_unavailable(
+            _live_group(self.coordinator, self._group))
 
     @property
     def extra_state_attributes(self) -> dict:
