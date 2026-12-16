@@ -607,6 +607,10 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         """分组内是否存在 unavailable 成员（unavailable 优先于 unknown）。"""
         return bool(self._group_invalid_entities(group)[1])
 
+    def group_unknown(self, group: dict[str, Any]) -> bool:
+        """分组内是否存在 unknown 成员（不可用场景由 group_unavailable 优先呈现）。"""
+        return bool(self._group_invalid_entities(group)[0])
+
     def group_min_value(self, group: dict[str, Any]) -> float | None:
         """分组最小值；任一成员失效即失效（fail-closed，对齐 HA 聚合惯例）。"""
         unknown, unavailable = self._group_invalid_entities(group)
