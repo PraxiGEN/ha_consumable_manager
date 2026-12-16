@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import timedelta
 from typing import Final
 
 from homeassistant.const import Platform
@@ -46,6 +47,7 @@ GROUP_KIND_CUSTOM: Final = "custom_consumable_entity"    # 自定义耗材实体
 def _slug_id(value: str) -> str:
     """把任意字符串规范为 entity_id 安全片段（小写、非字母数字下划线 → 下划线）。"""
     return re.sub(r"[^a-z0-9_]", "_", str(value).lower())
+
 
 def custom_consumable_entity_id(entry_id: str, group_id: str) -> str:
     """自定义耗材实体分组的合成数据实体 entity_id（确定性、跨模块一致）。"""
@@ -143,6 +145,8 @@ THRESHOLD_DEFAULT_OPERATOR: Final[dict[str, str]] = {
 # 带内才判定为真实更换（剩余寿命 %：≥ 95；已使用时长：≤ 5% 阈值）。
 # 仅「回到阈值上方」属于弱恢复：待办保持待处理，等用户手动勾选确认。
 REPLACE_CONFIRM_RATIO: Final = 0.95
+REPLACE_CONFIRM_WINDOW: Final = timedelta(minutes=5)
+REPLACE_STABLE_WINDOW: Final = timedelta(minutes=30)
 
 # ---- 耗材计量单位（locale 无关键：存储为 key，显示经翻译；resolve_unit
 #     翻译，未知 key / 旧字面量原样返回，向后兼容旧用户库与内置库）----

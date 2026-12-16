@@ -44,6 +44,8 @@ from ..const import (
     NOTIFY_TEXT_UNKNOWN,
     OPERATOR_LESS_THAN,
     REPLACE_CONFIRM_RATIO,
+    REPLACE_CONFIRM_WINDOW,
+    REPLACE_STABLE_WINDOW,
     STATE_OK,
     STATE_REPLACE_NEEDED,
     THRESHOLD_DEFAULT_OPERATOR,
@@ -84,6 +86,10 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         self._library = library
         # 刷新期自动重新加载合并库（仅由 build_coordinator 启用，见该函数）
         self._auto_reload_library = False
+        self._replace_candidates: dict[str, datetime] = {}
+        self._replace_unstable_at: dict[str, datetime] = {}
+        self._confirm_window = REPLACE_CONFIRM_WINDOW
+        self._stable_window = REPLACE_STABLE_WINDOW
 
     def update_library(self, library: Library) -> None:
         """更新合并库引用（写库服务后调用，待办/通知立即用最新库匹配耗材）。"""
@@ -232,6 +238,42 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             if snapshot.get("entity_id")
         ]
 
+    def _declared_member_ids(self) -> list[str] | None:
+        """配置声明成员：固定实体、自定义合成实体、正则规则（不含运行时命中）。"""
+        declared: list[str] = []
+        for group in self.groups:
+            if self._group_is_custom(group):
+                declared.append(self._custom_entity_id(group))
+            else:
+                declared.extend(self._group_manual_entities(group))
+            pattern = str(group.get(CONF_ENTITY_REGEX, "") or "").strip()
+            if pattern:
+                declared.append(f"regex:{pattern}")
+        return declared
+
+    def _group_invalid_entities(
+        self, group: dict[str, Any]
+    ) -> tuple[list[str], list[str]]:
+        """分组内未知 / 不可用成员（按 resolved 叶子实体判定）。"""
+        unknown: list[str] = []
+        unavailable: list[str] = []
+        for entity_id in self._group_resolved(group):
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state in (None, "unknown"):
+                unknown.append(entity_id)
+            elif state.state == "unavailable":
+                unavailable.append(entity_id)
+        return unknown, unavailable
+
+    def group_has_valid_readings(self, group: dict[str, Any]) -> bool:
+        """分组是否有有效读数（全无 / 全失效返回 False）。"""
+        if self._group_is_custom(group):
+            return self.custom_remaining_in_unit(group) is not None
+        return any(
+            value is not None
+            for value in self._read_values(self._group_resolved(group))
+        )
+
     def _expand_groups(self,
         entity_ids: list[str],
         seen: set[str] | None = None,
@@ -248,14 +290,14 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             if state is not None:
                 attr = state.attributes.get("entity_id")
                 is_group = entity_id.startswith("group.") or (
-                    isinstance(attr, list)
+                    isinstance(attr, (list, tuple))
                     and bool(attr)
                     and all(
                         isinstance(m, str) and "." in m for m in attr
                     )
                 )
-                if is_group and isinstance(attr, list):
-                    members = attr
+                if is_group and isinstance(attr, (list, tuple)):
+                    members = list(attr)
             if members:
                 result.extend(self._expand_groups(members, seen))
             else:
@@ -529,6 +571,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         ttype, tval, tunit, top = self._group_threshold(group)
         manual = self._group_manual_entities(group)
         regex = self._regex_match_entities(group.get(CONF_ENTITY_REGEX, ""))
+        unknown, unavailable = self._group_invalid_entities(group)
         return {
             "group": group.get(CONF_GROUP_NAME),
             "consumable_type": self.cons_type,
@@ -539,6 +582,8 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             "source_entities": self._group_entities(group),
             "manual_entities": manual,
             "regex_matched": regex,
+            "unknown_entities": unknown,
+            "unavailable_entities": unavailable,
             "triggered_entities": [
                 e for e in self.triggered_entities() if e in g_resolved
             ],
@@ -561,6 +606,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         triggered = set(self.triggered_entities())
         manual = self._group_manual_entities(group)
         regex = self._regex_match_entities(group.get(CONF_ENTITY_REGEX, ""))
+        unknown, unavailable = self._group_invalid_entities(group)
         snapshots = {
             snap["entity_id"]: snap
             for snap in self.source_snapshots
@@ -606,6 +652,8 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             "source_entities": self._group_entities(group),
             "manual_entities": manual,
             "regex_matched": regex,
+            "unknown_entities": unknown,
+            "unavailable_entities": unavailable,
             "normal_entities": normal,
             "triggered_entities": triggered_list,
             "last_replaced": self.last_replaced,
@@ -768,7 +816,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             options[CONF_BINDING_GROUPS] = new_groups
 
     def _replacement_confirmed(self, entity_id: str) -> bool:
-        """恢复读数是否强到足以判定「已更换」（满值带判定）。"""
+        """当前读数是否处于满值带（候选判定；持续时长由候选状态管理）。"""
         for group in self.groups:
             if entity_id not in self._group_resolved(group):
                 continue
@@ -790,32 +838,45 @@ class ConsumableTypeCoordinator(BaseCoordinator):
 
     @callback
     def async_mark_replaced(self, uid: str | None = None) -> None:
-        """标记已更换：记录时间、完成「更换」待办，并联动扣减关联类型的库存项。"""
+        """标记已更换：记录时间、完成待办，并按实体绑定耗材扣减库存。"""
         options = self.options
         options[CONF_LAST_REPLACED] = datetime.now(timezone.utc).isoformat()
         prefix = self._auto_uid(TODO_KIND_REPLACE)
         entity_id: str | None = None
+        if uid and uid.startswith(prefix + "_"):
+            entity_id = uid[len(prefix) + 1:]
         if uid:
             self._complete_todo(uid)
-            # 勾选瞬间把描述同步为刚发生的时间（下次刷新也会刷新）
-            if uid in self._todos:
-                entity_id = uid[len(prefix) + 1:]
-                # 自定义耗材实体分组：勾选即重置计时起点（added_at = now）
+            if uid in self._todos and entity_id:
                 self._reset_group_added_at(options, entity_id)
         else:
             for other in list(self._todos):
                 if other == prefix or other.startswith(prefix + "_"):
                     self._complete_todo(other)
-        # 先写回配置：此后 last_replaced / added_at 已落 entry.options，
-        # 下方重建描述才能读到最新「上次更换时间」。
         self._write_options(options)
         if uid and entity_id and uid in self._todos:
             self._todos[uid]["description"] = self._replace_description(entity_id)
-        # 联动扣减：库存条目中与该耗材类型绑定的库存项各 -1
+            self._mark_todos_dirty()
+        if entity_id:
+            self._replace_candidates.pop(entity_id, None)
+            self._replace_unstable_at.pop(entity_id, None)
+        elif not uid:
+            self._replace_candidates.clear()
+            self._replace_unstable_at.clear()
         stock = find_stock_coordinator(self.hass)
-        if stock is not None:
-            for item_id in stock.items_for_type(self.cons_type):
-                stock.async_add_quantity(item_id, -1)
+        if stock is None or not entity_id:
+            return
+        consumable_id = bindings.get_binding(self.hass, entity_id)
+        if (
+            not consumable_id
+            or self._library is None
+            or self._library.get(consumable_id) is None
+        ):
+            return
+        for item_id in stock.items_for_consumable(
+            self.cons_type, consumable_id
+        ):
+            stock.async_add_quantity(item_id, -1)
 
     @callback
     def async_on_todo_completed(
@@ -837,56 +898,74 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         newly_triggered: tuple[str, ...],
         newly_resolved: tuple[str, ...],
     ) -> None:
-        """每个触发实体各生成一条「更换」待办（差集驱动 + 内存恢复兜底）。"""
+        """触发补建、满值带持续确认、显式解绑清理。"""
         _ = newly_resolved
-        bound = set(self.resolved_source_entities())
         replace_prefix = self._auto_uid(TODO_KIND_REPLACE) + "_"
-        # 0. 内存恢复兜底：当前触发但缺 needs_action 待办 → 补建
-        if (
-            self._current_triggered is not None
-            and self._current_triggered.kind == "replace"
-        ):
-            for entity_id in self._current_triggered.members:
-                uid = self._auto_uid(TODO_KIND_REPLACE, entity_id)
-                existing = self._todos.get(uid)
-                if existing is None or existing["status"] != TODO_STATUS_NEEDS_ACTION:
-                    self._upsert_auto_todo(
-                        uid,
-                        self._replace_summary(entity_id),
-                        TODO_STATUS_NEEDS_ACTION,
-                        self._replace_description(entity_id),
-                    )
-        # 1. 新增触发：创建或回弹为 needs_action
-        for entity_id in newly_triggered:
-            uid = self._auto_uid(TODO_KIND_REPLACE, entity_id)
-            summary = self._replace_summary(entity_id)
-            description = self._replace_description(entity_id)
-            self._upsert_auto_todo(
-                uid, summary, TODO_STATUS_NEEDS_ACTION, description
-            )
-        # 2. 恢复确认：扫描「待处理的更换待办 + 实体已不在触发集」逐条判定满值带。
         triggered_now = (
             set(self._current_triggered.members)
             if self._current_triggered is not None
             else set()
         )
+        old_triggered = (
+            set(self._prev_triggered.members)
+            if self._prev_triggered is not None else set()
+        )
+        now = datetime.now(timezone.utc)
+        for entity_id in sorted(triggered_now):
+            uid = self._auto_uid(TODO_KIND_REPLACE, entity_id)
+            existing = self._todos.get(uid)
+            if existing is None or (
+                existing["status"] == TODO_STATUS_COMPLETED
+                and self._baseline_established
+                and entity_id in newly_triggered
+                and entity_id not in old_triggered
+            ):
+                self._replace_candidates.pop(entity_id, None)
+                self._replace_unstable_at[entity_id] = now
+                self._upsert_auto_todo(
+                    uid,
+                    self._replace_summary(entity_id),
+                    TODO_STATUS_NEEDS_ACTION,
+                    self._replace_description(entity_id),
+                )
         for uid, todo in list(self._todos.items()):
             if not uid.startswith(replace_prefix):
                 continue
             if todo["status"] != TODO_STATUS_NEEDS_ACTION:
                 continue
             entity_id = uid[len(replace_prefix):]
-            if entity_id in triggered_now:
+            if (
+                entity_id in triggered_now
+                or not self._replacement_confirmed(entity_id)
+            ):
+                self._replace_candidates.pop(entity_id, None)
+                self._replace_unstable_at[entity_id] = now
                 continue
-            if self._replacement_confirmed(entity_id):
+            first = self._replace_candidates.get(entity_id)
+            if first is None:
+                first = now
+                self._replace_candidates[entity_id] = first
+                self._replace_unstable_at.setdefault(entity_id, first)
+            if now - first < self._confirm_window:
+                continue
+            unstable_at = self._replace_unstable_at.get(entity_id)
+            if unstable_at is None:
+                self._replace_unstable_at[entity_id] = now
+            elif now - unstable_at >= self._stable_window:
                 self.async_mark_replaced(uid)
-        # 3. 解绑清理：独立扫描 _todos 前缀，bound 外实体 → 删除（不是完成）
-        for uid, todo in list(self._todos.items()):
-            if not uid.startswith(replace_prefix):
+        self._cleanup_removed_members()
+
+    @callback
+    def _cleanup_removed_members(self) -> None:
+        before = set(self._todos)
+        super()._cleanup_removed_members()
+        prefix = self._auto_uid(TODO_KIND_REPLACE) + "_"
+        for uid in before - set(self._todos):
+            if not uid.startswith(prefix):
                 continue
-            entity_id = uid[len(replace_prefix):]
-            if entity_id not in bound:
-                self._todos.pop(uid, None)
+            entity_id = uid[len(prefix):]
+            self._replace_candidates.pop(entity_id, None)
+            self._replace_unstable_at.pop(entity_id, None)
 
     # ---- 通知（基于触发集合差集，不再读 alert_status 单 bit）----
     @callback

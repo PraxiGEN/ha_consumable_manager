@@ -51,6 +51,7 @@ async def _async_labels(hass: HomeAssistant) -> dict[str, str]:
         )
     return labels
 
+
 def _register_notify_schedule(hass: HomeAssistant,
     entry: ConsumableManagerConfigEntry,
 ) -> None:
@@ -82,10 +83,10 @@ def _register_notify_schedule(hass: HomeAssistant,
     if entry.data.get(CONF_ENTRY_TYPE) == ENTRY_TYPE_NOTIFICATION:
         # 全局合并推送（全局模式为定时时）
         if mode == NOTIFY_MODE_SCHEDULED and (parsed := _parse(schedule)):
-            async def _flush(_now) -> None:
+            async def _async_flush(_now) -> None:
                 await async_scheduled_flush(hass)
 
-            _track(*parsed, _flush)
+            _track(*parsed, _async_flush)
         return
 
     # 业务条目：条目级覆盖定时 → 独立定时推送
@@ -101,15 +102,17 @@ def _register_notify_schedule(hass: HomeAssistant,
     if parsed is None:
         return
 
-    async def _flush_entry(_now) -> None:
+    async def _async_flush_entry(_now) -> None:
         await async_flush_entry(hass, entry)
 
-    _track(*parsed, _flush_entry)
+    _track(*parsed, _async_flush_entry)
+
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """集成整体初始化：注册服务（全局 + 实体）。"""
     await async_setup_services(hass)
     return True
+
 
 async def async_setup_entry(hass: HomeAssistant,
     entry: ConsumableManagerConfigEntry,
@@ -123,9 +126,11 @@ async def async_setup_entry(hass: HomeAssistant,
     library = await async_load_library(hass)
     type_meta = library.type_meta(entry.data.get(CONF_ENTRY_TYPE, ""))
     coordinator = build_coordinator(hass, entry, labels, type_meta, library)
+    await coordinator.async_load_todos()
     # 首次刷新建立数据基线；实体订阅使「改实体值」即时刷新，定时轮询由
     # DataUpdateCoordinator 在实体加入监听时自动启动
     await coordinator.async_config_entry_first_refresh()
+    await coordinator.async_save_todos()
     unsub = coordinator.subscribe()
     if unsub is not None:
         entry.async_on_unload(unsub)
@@ -140,12 +145,14 @@ async def async_setup_entry(hass: HomeAssistant,
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
+
 def _notification_snapshot(
     entry: ConsumableManagerConfigEntry,
 ) -> dict[str, Any] | None:
     """条目通知段快照（浅拷贝；无段返回 None），供 update listener 变更比对。"""
     section = entry.options.get(CONF_NOTIFICATION)
     return dict(section) if isinstance(section, dict) else None
+
 
 async def async_update_listener(hass: HomeAssistant,
     entry: ConsumableManagerConfigEntry,
@@ -165,6 +172,7 @@ async def async_update_listener(hass: HomeAssistant,
         await hass.config_entries.async_reload(entry.entry_id)
     else:
         await coordinator.async_request_refresh()
+
 
 async def async_unload_entry(hass: HomeAssistant,
     entry: ConsumableManagerConfigEntry,

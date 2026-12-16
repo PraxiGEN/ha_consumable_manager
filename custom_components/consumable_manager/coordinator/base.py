@@ -32,8 +32,10 @@ from ..const import (
     THRESHOLD_TYPE_LIFETIME_PERCENT,
     THRESHOLD_TYPE_NUMERIC,
     TIME_UOM_TO_HOURS,
+    TODO_KINDS,
     TODO_STATUS_COMPLETED,
 )
+from .. import todo_store
 from ..user_library import async_load_library
 from ..notifications import (
     async_send_notification,
@@ -108,12 +110,14 @@ class TriggeredSet:
             else STATE_LOW_STOCK
         )
 
+
 def _to_float(value: str | float | int | None) -> float | None:
     """把实体状态安全转 float，失败返回 None。"""
     try:
         return float(value)
     except (TypeError, ValueError):
         return None
+
 
 def evaluate_threshold(threshold_type: str,
     threshold: float | None,
@@ -141,6 +145,7 @@ def evaluate_threshold(threshold_type: str,
             return True
     return False
 
+
 class BaseCoordinator(DataUpdateCoordinator[None]):
     """协调器基类：条目访问、设备信息、待办读写。"""
 
@@ -159,6 +164,9 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         self._entry = entry
         self._labels = labels or {}
         self._todos: dict[str, dict[str, Any]] = {}
+        self._todos_loaded = False
+        self._todos_dirty = False
+        self._declared_members: list[str] | None = None
         self._prev_triggered: TriggeredSet | None = None
         self._current_triggered: TriggeredSet | None = None
         self._baseline_established: bool = False
@@ -229,6 +237,65 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         return None
 
     # ---- 待办事项（存 dict，todo.py 负责转 TodoItem）----
+    async def async_load_todos(self) -> None:
+        """首次刷新前恢复待办与配置声明成员。"""
+        if self._todos_loaded:
+            return
+        saved = await todo_store.async_load_entry(self.hass, self.entry_id)
+        todos = saved.get("todos")
+        if isinstance(todos, dict):
+            self._todos = {
+                str(uid): dict(item)
+                for uid, item in todos.items() if isinstance(item, dict)
+            }
+        declared = saved.get("declared")
+        self._declared_members = (
+            sorted({str(entity) for entity in declared})
+            if isinstance(declared, list) else None
+        )
+        self._todos_loaded = True
+
+    async def async_save_todos(self) -> None:
+        """内存副本标记落盘；失败保留脏标记供下次重试。"""
+        if not self._todos_loaded or not self._todos_dirty:
+            return
+        snapshot = {uid: dict(item) for uid, item in self._todos.items()}
+        self._todos_dirty = False
+        if not await todo_store.async_save_entry(
+            self.hass, self.entry_id, snapshot, self._declared_members
+        ):
+            self._todos_dirty = True
+
+    @callback
+    def _mark_todos_dirty(self) -> None:
+        """标记待办有变更，等待串行写回。"""
+        self._todos_dirty = True
+
+    def _declared_member_ids(self) -> list[str] | None:
+        """当前配置声明的成员（无配置成员语义的协调器返回 None）。"""
+        return None
+
+    @callback
+    def _cleanup_removed_members(self) -> None:
+        """仅当配置声明成员确实变化时清理自动待办。"""
+        declared = self._declared_member_ids()
+        if declared is None:
+            return
+        current = sorted(set(declared))
+        if current == self._declared_members:
+            return
+        if self._declared_members is not None:
+            removed = set(self._declared_members) - set(current)
+            prefixes = tuple(
+                self._auto_uid(kind) + "_" for kind in TODO_KINDS
+            )
+            for uid in list(self._todos):
+                prefix = next((p for p in prefixes if uid.startswith(p)), None)
+                if prefix is not None and uid[len(prefix):] in removed:
+                    self.async_delete_todos({uid})
+        self._declared_members = current
+        self._mark_todos_dirty()
+
     def todo_dicts(self) -> list[dict[str, Any]]:
         return list(self._todos.values())
 
@@ -276,6 +343,7 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         status: str,
         description: str | None = None,
     ) -> None:
+        self._mark_todos_dirty()
         completed = self._completed_time(status)
         if uid in self._todos:
             self._todos[uid]["status"] = status
@@ -295,6 +363,7 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
     @callback
     def _complete_todo(self, uid: str) -> None:
         if uid in self._todos:
+            self._mark_todos_dirty()
             self._todos[uid]["status"] = TODO_STATUS_COMPLETED
             self._todos[uid]["completed"] = datetime.now(timezone.utc)
 
@@ -310,6 +379,7 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         """创建或更新待办；uid 为空时分配新 uid。"""
         if not uid:
             uid = f"{self._entry.entry_id}_custom_{uuid4().hex[:8]}"
+        self._mark_todos_dirty()
         self._todos[uid] = {
             "uid": uid,
             "summary": summary,
@@ -321,8 +391,13 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
 
     @callback
     def async_delete_todos(self, uids: set[str]) -> None:
+        changed = False
         for uid in uids:
-            self._todos.pop(uid, None)
+            if uid in self._todos:
+                self._todos.pop(uid, None)
+                changed = True
+        if changed:
+            self._mark_todos_dirty()
 
     def get_todo_status(self, uid: str) -> str | None:
         """读取待办状态（公开接口，供 todo 平台查询原状态避免破坏封装）。"""
@@ -337,9 +412,13 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         """按字段更新待办（仅覆盖传入的非 None 字段，未传字段保留原值）。"""
         if uid not in self._todos:
             return
+        changed = False
         for key, value in fields.items():
-            if value is not None:
+            if value is not None and self._todos[uid].get(key) != value:
                 self._todos[uid][key] = value
+                changed = True
+        if changed:
+            self._mark_todos_dirty()
 
     @callback
     def async_on_todo_completed(self,
@@ -463,7 +542,9 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         self._persist_alert_baseline(new_triggered)
         # setup 期翻转：后续刷新才持久化
         self._baseline_established = True
+        await self.async_save_todos()
         return None
+
 
 @dataclass
 class ConsumableManagerData:

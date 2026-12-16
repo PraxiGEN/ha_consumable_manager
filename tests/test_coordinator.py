@@ -1,8 +1,10 @@
 """阈值评估 / 协调器 / 待办联动 / sensor·todo 实体。"""
 
 from __future__ import annotations
+from datetime import timedelta
 from homeassistant.config_entries import ConfigEntryState
 from _helpers import LABELS, check, inject_entries, make_entry
+from consumable_manager import bindings
 from consumable_manager.coordinator import (
     REPLACE_STATES,
     STOCK_STATES,
@@ -31,6 +33,7 @@ from consumable_manager.todo import (
 )
 
 from consumable_manager.const import (
+    CONF_CONSUMABLE_ID,
     CONF_ENTRY_TYPE,
     CONF_ITEM_ID,
     CONF_LAST_REPLACED,
@@ -207,14 +210,14 @@ async def test_consumable_type_coordinator(hass, monkeypatch) -> None:
     type_coord.async_mark_replaced()
     check("last_replaced 已记录",
           type_entry.options[CONF_LAST_REPLACED] is not None)
-    check("联动扣库存 5→4", stock_coord.quantity("bat_stock") == 4)
+    check("无 uid 不扣库存", stock_coord.quantity("bat_stock") == 5)
 
 async def test_todo_check_marks_replaced(hass, monkeypatch) -> None:
     """勾选「更换」待办 = 已更换：记录时间 + 联动扣库存。"""
     stock_item = {
         CONF_ITEM_ID: "bat_stock", CONF_ITEM_NAME: "备用电池",
-        CONF_ITEM_TYPE: "battery", CONF_QUANTITY: 5, CONF_UNIT: "个",
-        CONF_STOCK_THRESHOLD: 1,
+        CONF_ITEM_TYPE: "battery", CONF_CONSUMABLE_ID: "battery_cr2032",
+        CONF_QUANTITY: 5, CONF_UNIT: "个", CONF_STOCK_THRESHOLD: 1,
     }
     stock_entry = make_entry(
         "stk1", "库存", {CONF_ENTRY_TYPE: ENTRY_TYPE_STOCK},
@@ -222,6 +225,7 @@ async def test_todo_check_marks_replaced(hass, monkeypatch) -> None:
     )
     type_entry = make_entry("bat1", "电池", {CONF_ENTRY_TYPE: "battery"}, {})
     inject_entries(monkeypatch, hass, [stock_entry, type_entry])
+    await bindings.async_set_binding(hass, "sensor.x_battery", "battery_cr2032")
     stock_coord = StockCoordinator(hass, stock_entry, LABELS)
     stock_entry.runtime_data = ConsumableManagerData(coordinator=stock_coord)
     from consumable_manager.library import load_library
@@ -234,9 +238,9 @@ async def test_todo_check_marks_replaced(hass, monkeypatch) -> None:
     type_coord._upsert_auto_todo(
         replace_uid, "更换 电池", TODO_STATUS_NEEDS_ACTION,
         type_coord._replace_description())
-    desc0 = type_coord._todos[replace_uid].get("description") or ""
-    check("无绑定实体→更换待办描述含耗材字段（未知）",
-          "**耗材**：未知" in desc0)
+    desc0 = type_coord._replace_description("sensor.x_battery") or ""
+    check("绑定实体→更换待办描述显示具体耗材",
+          "CR2032" in desc0)
     check("未更换过则无上次更换时间", "上次更换" not in desc0)
     type_coord.async_on_todo_completed(
         "custom_uid", TODO_STATUS_NEEDS_ACTION, TODO_STATUS_COMPLETED)
@@ -275,6 +279,8 @@ async def test_replace_todo_per_entity(hass, monkeypatch) -> None:
     inject_entries(monkeypatch, hass, [entry])
     hass.config.language = "zh-Hans"
     coord = ConsumableTypeCoordinator(hass, entry, LABELS, None, library)
+    coord._confirm_window = timedelta(0)
+    coord._stable_window = timedelta(0)
     entry.runtime_data = ConsumableManagerData(coordinator=coord)
     hass.states.async_set("sensor.a", "10.0")
     hass.states.async_set("sensor.b", "15.0")

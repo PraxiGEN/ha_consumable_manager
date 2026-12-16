@@ -6,6 +6,7 @@ from homeassistant.core import HomeAssistant, callback
 
 from .base import BaseCoordinator, ConsumableManagerData, TriggeredSet
 from ..const import (
+    CONF_CONSUMABLE_ID,
     CONF_ENTRY_TYPE,
     CONF_ITEM_ID,
     CONF_ITEM_NAME,
@@ -113,11 +114,24 @@ class StockCoordinator(BaseCoordinator):
         return self._eval_low_items()
 
     def items_for_type(self, cons_type: str) -> list[str]:
-        """按关联耗材类型查库存项（供标记更换时自动扣减）。"""
+        """按关联耗材类型查库存项（查询用）。"""
         return [
             item[CONF_ITEM_ID]
             for item in self.items
             if item.get(CONF_ITEM_TYPE) == cons_type
+        ]
+
+    def items_for_consumable(
+        self, cons_type: str, consumable_id: str | None
+    ) -> list[str]:
+        """按耗材类型与具体耗材 id 查库存项（更换扣减用）。"""
+        if not consumable_id:
+            return []
+        return [
+            item[CONF_ITEM_ID]
+            for item in self.items
+            if item.get(CONF_ITEM_TYPE) == cons_type
+            and item.get(CONF_CONSUMABLE_ID) == consumable_id
         ]
 
     # ---- 实体属性（全部收敛到单一事实源）----
@@ -239,7 +253,7 @@ class StockCoordinator(BaseCoordinator):
                     self._todos[uid].get("description"),
                 )
         # 清理升级遗留的合并版待办（无后缀的旧格式）
-        self._todos.pop(self._auto_uid(TODO_KIND_PURCHASE), None)
+        self.async_delete_todos({self._auto_uid(TODO_KIND_PURCHASE)})
 
     def alert_text(self, style: str) -> str:
         """按样式生成消息文案（多低库存项逐行）。"""
@@ -263,6 +277,7 @@ class StockCoordinator(BaseCoordinator):
                     f"{name} {self.notify_text(NOTIFY_TEXT_LOW_STOCK)}"
                 )
         return "\n".join(lines) or self.title
+
 
 def find_stock_coordinator(hass: HomeAssistant) -> StockCoordinator | None:
     """查找库存条目协调器（经 runtime_data 定位，供更换时扣减库存）。"""
