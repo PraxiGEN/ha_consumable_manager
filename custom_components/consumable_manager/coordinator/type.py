@@ -594,11 +594,6 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             "last_replaced": self.last_replaced,
         }
 
-    def group_has_invalid_member(self, group: dict[str, Any]) -> bool:
-        """分组任一成员失效（unknown/unavailable/不存在，对齐官方组状态 unknown）。"""
-        unknown, unavailable = self._group_invalid_entities(group)
-        return bool(unknown or unavailable)
-
     def group_all_unavailable(self, group: dict[str, Any]) -> bool:
         """分组全部成员 unavailable/不存在才判定组不可用（对齐官方 group sensor）。"""
         _, unavailable = self._group_invalid_entities(group)
