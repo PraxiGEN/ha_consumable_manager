@@ -595,9 +595,13 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         }
 
     def group_all_unavailable(self, group: dict[str, Any]) -> bool:
-        """分组全部成员 unavailable/不存在才判定组不可用（对齐官方 group sensor）。"""
-        _, unavailable = self._group_invalid_entities(group)
-        return len(unavailable) == len(self._group_resolved(group))
+        """分组全部成员 unavailable/不存在才不可用（unknown 算可用侧，对齐官方）。"""
+        resolved = self._group_resolved(group)
+        for entity_id in resolved:
+            state = self.hass.states.get(entity_id)
+            if state is not None and state.state != "unavailable":
+                return False
+        return bool(resolved)
 
     def group_min_value(self, group: dict[str, Any]) -> float | None:
         """分组最小值；任一成员失效即失效（fail-closed，对齐 HA 聚合惯例）。"""
