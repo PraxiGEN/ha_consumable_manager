@@ -209,12 +209,8 @@ class ReplaceStatusSensor(
         )
 
     @property
-    def native_value(self) -> str | None:
-        # 对齐官方 group sensor：任一成员失效即组状态 unknown（失效清单见属性）。
-        if self.coordinator.group_has_invalid_member(
-            _live_group(self.coordinator, self._group)
-        ):
-            return None
+    def native_value(self) -> str:
+        # 判定口径：失效成员读不到数即无法触发，不参与判定，不传播 unknown
         return self.coordinator.group_status(
             _live_group(self.coordinator, self._group)
         )
