@@ -595,20 +595,12 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         }
 
     def group_has_invalid_member(self, group: dict[str, Any]) -> bool:
-        """分组任一成员失效（unknown/unavailable/不存在）。
-
-        对齐 HA 官方 group sensor（mode=all 默认）：任一成员读不到
-        即不出状态值，组状态呈 unknown，失效清单见诊断属性。
-        """
+        """分组任一成员失效（unknown/unavailable/不存在，对齐官方组状态 unknown）。"""
         unknown, unavailable = self._group_invalid_entities(group)
         return bool(unknown or unavailable)
 
     def group_all_unavailable(self, group: dict[str, Any]) -> bool:
-        """分组全部成员 unavailable/不存在才判定组不可用。
-
-        对齐 HA 官方 group sensor：available = 任一成员可用即组可用；
-        unknown 成员不影响组可用性（组状态由上面方法判定为 unknown）。
-        """
+        """分组全部成员 unavailable/不存在才判定组不可用（对齐官方 group sensor）。"""
         _, unavailable = self._group_invalid_entities(group)
         return len(unavailable) == len(self._group_resolved(group))
 
