@@ -278,15 +278,6 @@ class ConsumableTypeCoordinator(BaseCoordinator):
                 unavailable.append(entity_id)
         return unknown, unavailable
 
-    def group_has_valid_readings(self, group: dict[str, Any]) -> bool:
-        """分组是否有有效读数（全无 / 全失效返回 False）。"""
-        if self._group_is_custom(group):
-            return self.custom_remaining_in_unit(group) is not None
-        return any(
-            value is not None
-            for value in self._read_values(self._group_resolved(group))
-        )
-
     def _expand_groups(self,
         entity_ids: list[str],
         seen: set[str] | None = None,
@@ -603,9 +594,15 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             "last_replaced": self.last_replaced,
         }
 
-    def group_unavailable(self, group: dict[str, Any]) -> bool:
-        """分组内是否存在 unavailable 成员（unavailable 优先于 unknown）。"""
-        return bool(self._group_invalid_entities(group)[1])
+    def group_has_invalid_member(self, group: dict[str, Any]) -> bool:
+        """分组任一成员失效（unknown/unavailable/不存在，对齐官方组状态 unknown）。"""
+        unknown, unavailable = self._group_invalid_entities(group)
+        return bool(unknown or unavailable)
+
+    def group_all_unavailable(self, group: dict[str, Any]) -> bool:
+        """分组全部成员 unavailable/不存在才判定组不可用（对齐官方 group sensor）。"""
+        _, unavailable = self._group_invalid_entities(group)
+        return len(unavailable) == len(self._group_resolved(group))
 
     def group_min_value(self, group: dict[str, Any]) -> float | None:
         """分组最小值；任一成员失效即失效（fail-closed，对齐 HA 聚合惯例）。"""
