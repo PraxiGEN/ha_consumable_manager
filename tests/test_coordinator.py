@@ -1,6 +1,7 @@
 """阈值评估 / 协调器 / 待办联动 / sensor·todo 实体。"""
 
 from __future__ import annotations
+from datetime import timedelta
 from homeassistant.config_entries import ConfigEntryState
 from _helpers import LABELS, check, inject_entries, make_entry
 from consumable_manager import bindings
@@ -278,6 +279,8 @@ async def test_replace_todo_per_entity(hass, monkeypatch) -> None:
     inject_entries(monkeypatch, hass, [entry])
     hass.config.language = "zh-Hans"
     coord = ConsumableTypeCoordinator(hass, entry, LABELS, None, library)
+    coord._confirm_window = timedelta(0)
+    coord._stable_window = timedelta(0)
     entry.runtime_data = ConsumableManagerData(coordinator=coord)
     hass.states.async_set("sensor.a", "10.0")
     hass.states.async_set("sensor.b", "15.0")
