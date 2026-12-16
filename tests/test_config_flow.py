@@ -86,20 +86,24 @@ from consumable_manager.config_flow import (  # noqa: E402
     async_entry_type_title,
 )
 
-from consumable_manager import bindings  # noqa: E402
+from consumable_manager.storage import bindings  # noqa: E402
 import consumable_manager.config_flow as _cf  # noqa: E402
 
-async def _no_translations(hass) -> dict:
+
+async def _async_no_translations(hass) -> dict:
     """空翻译：断言语义不依赖翻译内容（标题回退库元数据 / 原始串）。"""
     return {}
 
+
 def _patch_translations(monkeypatch) -> None:
     """把 config_flow 模块的翻译读取替成空（不经真实 loader）。"""
-    monkeypatch.setattr(_cf, "_get_translations", _no_translations)
+    monkeypatch.setattr(_cf, "_get_translations", _async_no_translations)
+
 
 def _zh(hass) -> None:
     """库元数据 / 耗材显示名按 zh-Hans 解析。"""
     hass.config.language = "zh-Hans"
+
 
 def _new_flow(flow_cls, hass, handler: str):
     """装配一个可用 flow：hass / handler / flow_id / 可变 context。"""
@@ -110,6 +114,7 @@ def _new_flow(flow_cls, hass, handler: str):
     flow.context = {}  # 类属性是只读 MappingProxyType，async_set_unique_id 需写入
     return flow
 
+
 def _schema_dict(schema) -> dict:
     """async_show_form 返回的 data_schema → {marker: validator} dict。"""
     if schema is None:
@@ -117,9 +122,11 @@ def _schema_dict(schema) -> dict:
     raw = getattr(schema, "schema", schema)
     return raw if isinstance(raw, dict) else {}
 
+
 def _schema_keys(schema) -> set:
     """表单字段键集合（真实 marker 键在 .schema，离线桩在 .key）。"""
     return {getattr(m, "schema", m) for m in _schema_dict(schema)}
+
 
 def _schema_field(schema, key: str) -> tuple:
     """取表单某字段的 (marker, validator)；缺省 (None, None)。"""
@@ -127,6 +134,7 @@ def _schema_field(schema, key: str) -> tuple:
         if getattr(m, "schema", None) == key:
             return m, v
     return None, None
+
 
 def _field_default(schema, key: str) -> tuple[bool, object]:
     """取字段是否设了 default 与取值。"""
@@ -137,6 +145,7 @@ def _field_default(schema, key: str) -> tuple[bool, object]:
     if d is vol.UNDEFINED:
         return False, None
     return True, (d() if callable(d) else d)
+
 
 def _user_lib(hass) -> dict:
     """读当前（共享 testing_config）用户库文件。"""
@@ -206,6 +215,8 @@ async def test_config_flow_add(hass, monkeypatch) -> None:
     check("下拉选项数正确", len(opt_values) == 3 + len(_lib.types))
 
 # 选项界面（库存菜单 / 类型绑定）
+
+
 async def test_options_flow(hass, monkeypatch) -> None:
     _zh(hass)
     clean_persist(hass)
@@ -336,9 +347,9 @@ async def test_options_flow(hass, monkeypatch) -> None:
     check("通知渠道设置在菜单最末",
           res3["menu_options"][-1] == "notification")
     oflow._item_id = saved[0][CONF_ITEM_ID]
-    res_edit_form = await oflow.async_step_edit_item()
+    res_async_edit_form = await oflow.async_step_edit_item()
     check("修改表单字段收敛",
-          _schema_keys(res_edit_form["data_schema"])
+          _schema_keys(res_async_edit_form["data_schema"])
           == {CONF_QUANTITY, CONF_STOCK_THRESHOLD})
     res_edit2 = await oflow.async_step_edit_item({
         CONF_QUANTITY: 5, CONF_STOCK_THRESHOLD: 2,
@@ -502,6 +513,8 @@ async def test_options_flow(hass, monkeypatch) -> None:
           saved_th[CONF_THRESHOLD_OPERATOR] == OPERATOR_LESS_THAN)
 
 # 通知（全局条目直达表单 + 条目级覆盖开关语义）
+
+
 async def test_options_flow_notification(hass, monkeypatch) -> None:
     _zh(hass)
     clean_persist(hass)
@@ -645,6 +658,7 @@ async def test_options_flow_notification(hass, monkeypatch) -> None:
           and res_on["data"][CONF_NOTIFICATION][CONF_NOTIFY_SCHEDULE_TIME]
           == "21:30")
 
+
 async def test_entry_sort_prefix(hass, monkeypatch) -> None:
     """条目置顶：库存 / 通知标题加图标前缀，展示侧剥离。"""
     _zh(hass)
@@ -676,6 +690,7 @@ async def test_entry_sort_prefix(hass, monkeypatch) -> None:
     plain = make_entry("bat8", "滤芯", {CONF_ENTRY_TYPE: "filter"}, {})
     check("无前缀标题原样", ConsumableTypeCoordinator(
         hass, plain, LABELS).title == "滤芯")
+
 
 async def test_custom_entity_flow(hass, monkeypatch) -> None:
     """配置流：新建分组选「自定义耗材实体」→ custom_entity 表单 → 落盘 + 绑定入 Store。"""
@@ -766,6 +781,7 @@ async def test_custom_entity_flow(hass, monkeypatch) -> None:
     check("缺名称/时间/寿命报错",
           res_err["type"] == "form" and res_err.get("errors"))
 
+
 async def test_custom_entity_form_default_is_selectable(hass, monkeypatch) -> None:
     """custom_entity 的耗材下拉：只有合法选项值才可作为 default。"""
     _zh(hass)
@@ -779,7 +795,8 @@ async def test_custom_entity_form_default_is_selectable(hass, monkeypatch) -> No
     has_def, val = _field_default(
         res_new["data_schema"], CONF_CONSUMABLE_ID)
     check("未绑定时耗材下拉无默认值", not has_def)
-    async def _edit_form(gid, consumable_id):
+
+    async def _async_edit_form(gid, consumable_id):
         """建一个 custom 分组 + Store 绑定，返回其编辑表单。"""
         oflow.config_entry.options = {
             CONF_BINDING_GROUPS: [{
@@ -794,13 +811,13 @@ async def test_custom_entity_form_default_is_selectable(hass, monkeypatch) -> No
             consumable_id)
         return await oflow.async_step_select_group(
             {CONF_SELECTED_GROUP: gid})
-    res_ok = await _edit_form("good", "battery_cr2032")
+    res_ok = await _async_edit_form("good", "battery_cr2032")
     check("编辑返回 custom_entity 表单",
           res_ok["type"] == "form" and res_ok["step_id"] == "custom_entity")
     has_def, val = _field_default(
         res_ok["data_schema"], CONF_CONSUMABLE_ID)
     check("合法绑定时保留回填", has_def and val == "battery_cr2032")
-    await _edit_form("dangling", "battery_no_longer_exists")
+    await _async_edit_form("dangling", "battery_no_longer_exists")
     res_dangle = await oflow.async_step_custom_entity()
     check("悬空编辑返回表单",
           res_dangle["type"] == "form"
