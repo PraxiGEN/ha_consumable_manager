@@ -45,6 +45,9 @@ from ..const import (
     OPERATOR_LESS_THAN,
     REPLACE_CONFIRM_RATIO,
     REPLACE_CONFIRM_WINDOW,
+    REPLACE_HISTORY_MAX,
+    REPLACE_SOURCE_AUTO,
+    REPLACE_SOURCE_MANUAL,
     REPLACE_STABLE_WINDOW,
     STATE_OK,
     STATE_REPLACE_NEEDED,
@@ -62,10 +65,19 @@ from ..const import (
     resolve_unit,
 )
 
-from .. import bindings
+from ..storage import bindings, history
 from ..library import Library, TypeMeta
 from .base import (
     BaseCoordinator, TriggeredSet, _to_float, evaluate_threshold,
+)
+from .stability import (
+    CLASS_FULL_BAND,
+    CLASS_MISSING,
+    CLASS_TRIGGERED,
+    CLASS_UNAVAILABLE,
+    CLASS_UNKNOWN,
+    CLASS_VALID,
+    StabilityTracker,
 )
 from .stock import find_stock_coordinator
 
@@ -86,10 +98,11 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         self._library = library
         # 刷新期自动重新加载合并库（仅由 build_coordinator 启用，见该函数）
         self._auto_reload_library = False
-        self._replace_candidates: dict[str, datetime] = {}
-        self._replace_unstable_at: dict[str, datetime] = {}
+        self._stability = StabilityTracker()
         self._confirm_window = REPLACE_CONFIRM_WINDOW
         self._stable_window = REPLACE_STABLE_WINDOW
+        self._replace_history: list[dict[str, Any]] = []
+        self._history_dirty = False
 
     def update_library(self, library: Library) -> None:
         """更新合并库引用（写库服务后调用，待办/通知立即用最新库匹配耗材）。"""
@@ -590,8 +603,15 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             "last_replaced": self.last_replaced,
         }
 
+    def group_unavailable(self, group: dict[str, Any]) -> bool:
+        """分组内是否存在 unavailable 成员（unavailable 优先于 unknown）。"""
+        return bool(self._group_invalid_entities(group)[1])
+
     def group_min_value(self, group: dict[str, Any]) -> float | None:
-        """分组内实体实时值的最小值（None 不参与比较，全 None 返回 None）。"""
+        """分组最小值；任一成员失效即失效（fail-closed，对齐 HA 聚合惯例）。"""
+        unknown, unavailable = self._group_invalid_entities(group)
+        if unavailable or unknown:
+            return None
         values = [
             v
             for v in self._read_values(self._group_resolved(group))
@@ -837,10 +857,16 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         return False
 
     @callback
-    def async_mark_replaced(self, uid: str | None = None) -> None:
-        """标记已更换：记录时间、完成待办，并按实体绑定耗材扣减库存。"""
+    def async_mark_replaced(
+        self,
+        uid: str | None = None,
+        source: str = REPLACE_SOURCE_MANUAL,
+    ) -> None:
+        """标记已更换：记录时间与历史、完成待办，并按实体绑定耗材扣减库存。"""
         options = self.options
-        options[CONF_LAST_REPLACED] = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(timezone.utc)
+        prev_iso = options.get(CONF_LAST_REPLACED)
+        options[CONF_LAST_REPLACED] = now.isoformat()
         prefix = self._auto_uid(TODO_KIND_REPLACE)
         entity_id: str | None = None
         if uid and uid.startswith(prefix + "_"):
@@ -858,25 +884,85 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             self._todos[uid]["description"] = self._replace_description(entity_id)
             self._mark_todos_dirty()
         if entity_id:
-            self._replace_candidates.pop(entity_id, None)
-            self._replace_unstable_at.pop(entity_id, None)
+            self._stability.forget(entity_id)
         elif not uid:
-            self._replace_candidates.clear()
-            self._replace_unstable_at.clear()
-        stock = find_stock_coordinator(self.hass)
-        if stock is None or not entity_id:
+            self._stability.clear()
+        delta = 0
+        consumable_id = None
+        if entity_id and (stock := find_stock_coordinator(self.hass)) is not None:
+            consumable_id = bindings.get_binding(self.hass, entity_id)
+            if (
+                consumable_id
+                and self._library is not None
+                and self._library.get(consumable_id) is not None
+            ):
+                items = stock.items_for_consumable(self.cons_type, consumable_id)
+                for item_id in items:
+                    stock.async_add_quantity(item_id, -1)
+                delta = -len(items)
+        self._record_replace_history(
+            now, entity_id, consumable_id, prev_iso, delta, source
+        )
+
+    @callback
+    def _record_replace_history(
+        self,
+        now: datetime,
+        entity_id: str | None,
+        consumable_id: str | None,
+        prev_iso: str | None,
+        stock_delta: int,
+        source: str,
+    ) -> None:
+        """追加一条更换记录（环形上限内，落盘走脏标记）。"""
+        prev: datetime | None = None
+        if prev_iso:
+            try:
+                prev = datetime.fromisoformat(prev_iso)
+            except ValueError:
+                prev = None
+        self._replace_history.append({
+            "time": now,
+            "entity_id": entity_id,
+            "consumable": consumable_id,
+            "prev_time": prev,
+            "interval_hours": (
+                round((now - prev).total_seconds() / 3600, 2) if prev else None
+            ),
+            "stock_delta": stock_delta,
+            "source": source,
+        })
+        del self._replace_history[:-REPLACE_HISTORY_MAX]
+        self._history_dirty = True
+
+    async def async_load_history(self) -> None:
+        """首次刷新前恢复更换历史。"""
+        self._replace_history = await history.async_load_entry(
+            self.hass, self.entry_id
+        )
+
+    async def async_save_history(self) -> None:
+        """内存副本标记落盘；失败保留脏标记供下次重试。"""
+        if not self._history_dirty:
             return
-        consumable_id = bindings.get_binding(self.hass, entity_id)
-        if (
-            not consumable_id
-            or self._library is None
-            or self._library.get(consumable_id) is None
+        snapshot = list(self._replace_history)
+        self._history_dirty = False
+        if not await history.async_save_entry(
+            self.hass, self.entry_id, snapshot
         ):
-            return
-        for item_id in stock.items_for_consumable(
-            self.cons_type, consumable_id
-        ):
-            stock.async_add_quantity(item_id, -1)
+            self._history_dirty = True
+
+    def replace_history_recent(self, limit: int = 5) -> list[dict[str, Any]]:
+        """最近更换记录（最新在前；datetime 转 ISO 供属性与服务直接使用）。"""
+        return [
+            {
+                key: (
+                    value.isoformat() if isinstance(value, datetime) else value
+                )
+                for key, value in record.items()
+            }
+            for record in reversed(self._replace_history[-limit:])
+        ]
 
     @callback
     def async_on_todo_completed(
@@ -912,6 +998,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         )
         now = datetime.now(timezone.utc)
         for entity_id in sorted(triggered_now):
+            self._stability.update(entity_id, CLASS_TRIGGERED, now)
             uid = self._auto_uid(TODO_KIND_REPLACE, entity_id)
             existing = self._todos.get(uid)
             if existing is None or (
@@ -920,8 +1007,6 @@ class ConsumableTypeCoordinator(BaseCoordinator):
                 and entity_id in newly_triggered
                 and entity_id not in old_triggered
             ):
-                self._replace_candidates.pop(entity_id, None)
-                self._replace_unstable_at[entity_id] = now
                 self._upsert_auto_todo(
                     uid,
                     self._replace_summary(entity_id),
@@ -934,26 +1019,36 @@ class ConsumableTypeCoordinator(BaseCoordinator):
             if todo["status"] != TODO_STATUS_NEEDS_ACTION:
                 continue
             entity_id = uid[len(replace_prefix):]
-            if (
-                entity_id in triggered_now
-                or not self._replacement_confirmed(entity_id)
-            ):
-                self._replace_candidates.pop(entity_id, None)
-                self._replace_unstable_at[entity_id] = now
+            if entity_id in triggered_now:
                 continue
-            first = self._replace_candidates.get(entity_id)
-            if first is None:
-                first = now
-                self._replace_candidates[entity_id] = first
-                self._replace_unstable_at.setdefault(entity_id, first)
-            if now - first < self._confirm_window:
+            if not self._replacement_confirmed(entity_id):
+                self._stability.update(
+                    entity_id, self._invalid_classification(entity_id), now
+                )
                 continue
-            unstable_at = self._replace_unstable_at.get(entity_id)
-            if unstable_at is None:
-                self._replace_unstable_at[entity_id] = now
-            elif now - unstable_at >= self._stable_window:
-                self.async_mark_replaced(uid)
+            self._stability.update(entity_id, CLASS_FULL_BAND, now)
+            duration = self._stability.duration_in(
+                entity_id, CLASS_FULL_BAND, now
+            )
+            unstable = self._stability.seconds_since_unstable(entity_id, now)
+            if duration is None or duration < self._confirm_window.total_seconds():
+                continue
+            if unstable is None or unstable < self._stable_window.total_seconds():
+                continue
+            self.async_mark_replaced(uid, source=REPLACE_SOURCE_AUTO)
         self._cleanup_removed_members()
+
+    @callback
+    def _invalid_classification(self, entity_id: str) -> str:
+        """无效读数的细分分类（missing / unavailable / unknown / valid）。"""
+        state = self.hass.states.get(entity_id)
+        if state is None:
+            return CLASS_MISSING
+        if state.state == "unavailable":
+            return CLASS_UNAVAILABLE
+        if state.state == "unknown":
+            return CLASS_UNKNOWN
+        return CLASS_VALID
 
     @callback
     def _cleanup_removed_members(self) -> None:
@@ -963,9 +1058,7 @@ class ConsumableTypeCoordinator(BaseCoordinator):
         for uid in before - set(self._todos):
             if not uid.startswith(prefix):
                 continue
-            entity_id = uid[len(prefix):]
-            self._replace_candidates.pop(entity_id, None)
-            self._replace_unstable_at.pop(entity_id, None)
+            self._stability.forget(uid[len(prefix):])
 
     # ---- 通知（基于触发集合差集，不再读 alert_status 单 bit）----
     @callback

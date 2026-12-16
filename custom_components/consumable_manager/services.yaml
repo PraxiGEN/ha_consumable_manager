@@ -220,6 +220,7 @@ query_data:
             - group_data
             - types
             - consumables
+            - replace_history
           mode: dropdown
           translation_key: service_data_type
     consumable_type:

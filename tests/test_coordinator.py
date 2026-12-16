@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import timedelta
 from homeassistant.config_entries import ConfigEntryState
 from _helpers import LABELS, check, inject_entries, make_entry
-from consumable_manager import bindings
+from consumable_manager.storage import bindings
 from consumable_manager.coordinator import (
     REPLACE_STATES,
     STOCK_STATES,
@@ -85,6 +85,8 @@ def test_evaluate_threshold() -> None:
               got == expected)
 
 # 库存协调器
+
+
 async def test_stock_coordinator(hass, monkeypatch) -> None:
     item_a = {
         CONF_ITEM_ID: "a", CONF_ITEM_NAME: "电池", CONF_ITEM_TYPE: "battery",
@@ -170,6 +172,8 @@ async def test_stock_coordinator(hass, monkeypatch) -> None:
     check("首次刷新可用", coord.stock_status == STATE_OK)
 
 # 耗材类型协调器（含 mark_replaced 联动扣库存）
+
+
 async def test_consumable_type_coordinator(hass, monkeypatch) -> None:
     type_entry = make_entry(
         "bat1", "电池", {CONF_ENTRY_TYPE: "battery"},
@@ -211,6 +215,7 @@ async def test_consumable_type_coordinator(hass, monkeypatch) -> None:
     check("last_replaced 已记录",
           type_entry.options[CONF_LAST_REPLACED] is not None)
     check("无 uid 不扣库存", stock_coord.quantity("bat_stock") == 5)
+
 
 async def test_todo_check_marks_replaced(hass, monkeypatch) -> None:
     """勾选「更换」待办 = 已更换：记录时间 + 联动扣库存。"""
@@ -259,6 +264,7 @@ async def test_todo_check_marks_replaced(hass, monkeypatch) -> None:
     type_coord.async_on_todo_completed(
         replace_uid, TODO_STATUS_COMPLETED, TODO_STATUS_COMPLETED)
     check("已完成待办不重复扣库存", stock_coord.quantity("bat_stock") == 4)
+
 
 async def test_replace_todo_per_entity(hass, monkeypatch) -> None:
     """每个触发实体各一条「更换」待办；标题=设备名+请更换耗材。"""
@@ -318,6 +324,7 @@ async def test_replace_todo_per_entity(hass, monkeypatch) -> None:
     check("解绑实体待办被清理",
           b_uid not in [t["uid"] for t in todos])
 
+
 async def test_todo_title_friendly_name_priority(hass, monkeypatch) -> None:
     """待办标题/描述显示名：friendly_name 优先于设备型号/设备注册表名。"""
     entry = make_entry(
@@ -359,6 +366,8 @@ async def test_todo_title_friendly_name_priority(hass, monkeypatch) -> None:
     check("描述设备行用 friendly_name", "书房人体传感器" in desc)
 
 # 实体
+
+
 async def test_entities(hass, monkeypatch) -> None:
     item = {
         CONF_ITEM_ID: "a", CONF_ITEM_NAME: "电池", CONF_ITEM_TYPE: "battery",

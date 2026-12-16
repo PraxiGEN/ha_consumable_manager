@@ -68,6 +68,7 @@ class ConsumableTodoListEntity(
         )
         await self.coordinator.async_request_refresh()
         await self.coordinator.async_save_todos()
+        await self.coordinator.async_save_history()
 
     async def async_update_todo_item(self, item: TodoItem) -> None:
         """更新待办；勾选「更换」待办即视为已更换。"""
@@ -94,12 +95,14 @@ class ConsumableTodoListEntity(
         )
         await self.coordinator.async_request_refresh()
         await self.coordinator.async_save_todos()
+        await self.coordinator.async_save_history()
 
     async def async_delete_todo_items(self, uids: list[str]) -> None:
         """删除待办。"""
         self.coordinator.async_delete_todos(set(uids))
         await self.coordinator.async_request_refresh()
         await self.coordinator.async_save_todos()
+        await self.coordinator.async_save_history()
 
 # coordinator 驱动的只读平台：并发加载无收益，显式禁用实体并发（HA Silver 级建议）
 PARALLEL_UPDATES = 0

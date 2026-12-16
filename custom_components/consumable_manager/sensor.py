@@ -228,8 +228,11 @@ class ReplaceStatusSensor(
 
     @property
     def extra_state_attributes(self) -> dict:
-        return self.coordinator.group_attributes(
-            _live_group(self.coordinator, self._group))
+        return {
+            **self.coordinator.group_attributes(
+                _live_group(self.coordinator, self._group)),
+            "replace_history": self.coordinator.replace_history_recent(5),
+        }
 
 
 class GroupDataSensor(
@@ -254,6 +257,12 @@ class GroupDataSensor(
         # 实体名 = 分组名 + 「数据」后缀（标签表本地化），避免与诊断实体重名
         self._attr_name = _data_sensor_name(coordinator, group)
         # 主状态 = 组内实时值最小值（纯数值，不带单位，便于自动化比较）
+
+    @property
+    def available(self) -> bool:
+        """组内任一成员 unavailable → 实体 unavailable（fail-closed）。"""
+        return not self.coordinator.group_unavailable(
+            _live_group(self.coordinator, self._group))
 
     @property
     def native_value(self) -> float | None:

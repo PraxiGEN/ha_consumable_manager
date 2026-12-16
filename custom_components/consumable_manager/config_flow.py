@@ -93,26 +93,29 @@ from .user_library import (
     async_write_user_consumable,
     async_write_user_type,
 )
-from . import bindings
+from .storage import bindings
 
 # 选择器模式常量（避免重复引用长路径）
 _DROPDOWN = selector.SelectSelectorMode.DROPDOWN
 _LIST = selector.SelectSelectorMode.LIST
 _BOX = selector.NumberSelectorMode.BOX
 
-async def _get_translations(hass: HomeAssistant) -> dict[str, str]:
+async def _async_get_translations(hass: HomeAssistant) -> dict[str, str]:
     """取本集成 selector 类别翻译（按当前语言）。"""
     return await translation.async_get_translations(
         hass, hass.config.language, "selector", integrations=[DOMAIN]
     )
 
+
 def _opt(value: str, label: str | None = None) -> dict[str, str]:
     """单选项 {label, value}；label 缺省等于 value。"""
     return {"label": label if label is not None else value, "value": value}
 
+
 def _opt_pairs(seq) -> list[dict[str, str]]:
     """[{label: v, value: v}] 列表。"""
     return [{"label": v, "value": v} for v in seq]
+
 
 def _sel(options, translation_key: str | None = None, *,
          multiple: bool = False, mode=_DROPDOWN):
@@ -122,24 +125,30 @@ def _sel(options, translation_key: str | None = None, *,
         cfg["translation_key"] = translation_key
     return selector.SelectSelector(selector.SelectSelectorConfig(**cfg))
 
+
 def _num(min_val: float = 0, step: Any = 1):
     """数字框选择器。"""
     return selector.NumberSelector(selector.NumberSelectorConfig(
         min=min_val, step=step, mode=_BOX))
 
+
 def _text():
     return selector.TextSelector(selector.TextSelectorConfig())
 
+
 def _bool():
     return selector.BooleanSelector(selector.BooleanSelectorConfig())
+
 
 def _entity(domain: str, multiple: bool = True):
     return selector.EntitySelector(selector.EntitySelectorConfig(
         domain=domain, multiple=multiple))
 
-async def _load_library(hass: HomeAssistant) -> Library:
+
+async def _async_load_library(hass: HomeAssistant) -> Library:
     """在 executor 中加载内置库 + 用户库合并结果。"""
     return await async_load_library(hass)
+
 
 def _norm_time(value: Any) -> str:
     """时间选择器返回的 datetime.time 或 "HH:MM[:SS]" 规范化为 "HH:MM"。"""
@@ -149,6 +158,7 @@ def _norm_time(value: Any) -> str:
     if len(text) >= 5 and text[2] == ":":
         return text[:5]
     return text
+
 
 def _build_entry_type_options(library: Library,
     translations: dict[str, str], language: str,
@@ -167,6 +177,7 @@ def _build_entry_type_options(library: Library,
     options.append(_opt_entry(ENTRY_TYPE_CUSTOM))
     return options
 
+
 def build_source_snapshots(hass: HomeAssistant,
     entity_ids: list[str],
 ) -> list[dict[str, Any]]:
@@ -183,6 +194,7 @@ def build_source_snapshots(hass: HomeAssistant,
         })
     return snapshots
 
+
 async def async_entry_type_title(hass: HomeAssistant,
     entry_type: str, library: Library | None = None,
 ) -> str:
@@ -190,11 +202,12 @@ async def async_entry_type_title(hass: HomeAssistant,
     if library is not None and (meta := library.type_meta(entry_type)) is not None:
         title = meta.display_name(hass.config.language)
     else:
-        title = (await _get_translations(hass)).get(
+        title = (await _async_get_translations(hass)).get(
             f"component.{DOMAIN}.selector.entry_type.options.{entry_type}",
             entry_type,
         )
     return f"{ENTRY_SORT_PREFIXES.get(entry_type, '')}{title}"
+
 
 class ConsumableManagerConfigFlow(ConfigFlow, domain=DOMAIN):
     """添加界面：只选类型，每个类型仅允许一个条目。"""
@@ -205,7 +218,7 @@ class ConsumableManagerConfigFlow(ConfigFlow, domain=DOMAIN):
         user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
         """第一步：选择类型（库存 / 某耗材类型），类型清单来自库。"""
-        library = await _load_library(self.hass)
+        library = await _async_load_library(self.hass)
         if user_input is not None:
             entry_type = user_input[CONF_ENTRY_TYPE]
             if entry_type == ENTRY_TYPE_CUSTOM:
@@ -217,7 +230,7 @@ class ConsumableManagerConfigFlow(ConfigFlow, domain=DOMAIN):
                 data={CONF_ENTRY_TYPE: entry_type},
             )
         options = _build_entry_type_options(
-            library, await _get_translations(self.hass), self.hass.config.language)
+            library, await _async_get_translations(self.hass), self.hass.config.language)
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema({
@@ -230,8 +243,8 @@ class ConsumableManagerConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """自定义类型向导：填类型键 + 名称 + 图标 + 默认阈值，写入用户库后建条目。"""
         errors: dict[str, str] = {}
-        translations = await _get_translations(self.hass)
-        library = await _load_library(self.hass)
+        translations = await _async_get_translations(self.hass)
+        library = await _async_load_library(self.hass)
 
         if user_input is not None:
             key = str(user_input.get(CONF_TYPE_KEY, "")).strip().lower()
@@ -298,6 +311,7 @@ class ConsumableManagerConfigFlow(ConfigFlow, domain=DOMAIN):
         """配置界面入口。"""
         return ConsumableManagerOptionsFlow()
 
+
 class ConsumableManagerOptionsFlow(OptionsFlow):
     """配置界面：按条目类型分流。"""
 
@@ -333,15 +347,15 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
         """通知条目：仅承载全局通知配置，无菜单直接进表单。"""
         return self.config_entry.data.get(CONF_ENTRY_TYPE) == ENTRY_TYPE_NOTIFICATION
 
-    async def _library(self) -> Library:
+    async def _async_library(self) -> Library:
         """加载合并库（executor 中读盘，流程内缓存）。"""
         if self._library_cache is None:
             self._library_cache = await async_load_library(self.hass)
         return self._library_cache
 
-    async def _type_labels(self) -> dict[str, str]:
+    async def _async_type_labels(self) -> dict[str, str]:
         """耗材类型标签：库类型走元数据显示名（类型必选，无"未关联"占位）。"""
-        library = await self._library()
+        library = await self._async_library()
         language = self.hass.config.language
         return {
             key: meta.display_name(language)
@@ -403,7 +417,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
             return await (self.async_step_custom_stock_item()
                           if method == ADD_METHOD_CUSTOM_CONSUMABLE
                           else self.async_step_consumable())
-        labels = await self._type_labels()
+        labels = await self._async_type_labels()
         first_type = next(iter(labels), "")
         return self.async_show_form(
             step_id="add_item",
@@ -422,7 +436,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
         """常用耗材：耗材选择（按前置类型过滤）+ 数量 + 库存阈值。"""
         language = self.hass.config.language
         if user_input is not None:
-            library = await self._library()
+            library = await self._async_library()
             consumable = library.get(user_input.get(CONF_CONSUMABLE_ID) or "")
             if consumable is None:
                 return self.async_abort(reason="item_not_found")
@@ -440,8 +454,8 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
             options[CONF_STOCK_ITEMS] = items
             return self._save(options)
 
-        library = await self._library()
-        type_labels = await self._type_labels()
+        library = await self._async_library()
+        type_labels = await self._async_type_labels()
         results = self._consumables_for_type(library, self._item_type)
         return self.async_show_form(
             step_id="consumable",
@@ -493,7 +507,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
                         },
                         default_type=self._item_type,
                         type_options=self._type_dropdown_options(
-                            await self._type_labels()),
+                            await self._async_type_labels()),
                     ),
                     errors=errors,
                 )
@@ -516,7 +530,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
             step_id="custom_stock_item",
             data_schema=self._item_schema(
                 default_type=self._item_type,
-                type_options=self._type_dropdown_options(await self._type_labels()),
+                type_options=self._type_dropdown_options(await self._async_type_labels()),
             ),
         )
 
@@ -715,7 +729,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
         override_on = any(k in group for k in
                           (CONF_THRESHOLD, CONF_THRESHOLD_TYPE, CONF_THRESHOLD_UNIT,
                            CONF_THRESHOLD_OPERATOR))
-        d_type, d_val, d_unit = await self._threshold_defaults()
+        d_type, d_val, d_unit = await self._async_threshold_defaults()
         t_type = group.get(CONF_THRESHOLD_TYPE, d_type)
         t_val = group.get(CONF_THRESHOLD, d_val)
         t_unit = group.get(CONF_THRESHOLD_UNIT, d_unit)
@@ -755,8 +769,8 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
         # 绑定耗材下拉：只列出本条目关联类型（cons_type）的耗材，
         # 让自定义耗材实体（无实体 ID）直接关联到集成内的具体耗材。
         language = self.hass.config.language
-        library = await self._library()
-        type_labels = await self._type_labels()
+        library = await self._async_library()
+        type_labels = await self._async_type_labels()
         cons_type = self._item_type or self.config_entry.data.get(CONF_ENTRY_TYPE)
         consumable_options = self._consumable_options(
             self._consumables_for_type(library, cons_type), type_labels, language)
@@ -822,7 +836,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
                 result = self._save_groups(groups)
                 # 绑定耗材：写 bindings Store 层（key = 合成数据实体 id），
                 # 实体生成后 bind_entity 服务也能按此 id 重绑 / 解绑。
-                await self._sync_custom_binding(
+                await self._async_sync_custom_binding(
                     synthetic_id, user_input.get(CONF_CONSUMABLE_ID) or None)
                 return result
 
@@ -845,7 +859,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
             d_val = 0
             d_unit = default_lifespan_unit
         else:
-            d_type, d_val, d_unit = await self._threshold_defaults()
+            d_type, d_val, d_unit = await self._async_threshold_defaults()
         t_type = group.get(CONF_THRESHOLD_TYPE, d_type)
         t_val = group.get(CONF_THRESHOLD, d_val)
         t_unit = group.get(CONF_THRESHOLD_UNIT, d_unit)
@@ -901,7 +915,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
             options.pop(CONF_SOURCE_ENTITIES, None)
         return self._save(options)
 
-    async def _sync_custom_binding(self,
+    async def _async_sync_custom_binding(self,
             entity_id: str, consumable_id: str | None) -> None:
         """自定义耗材实体创建/编辑后，把「绑定耗材」写入 bindings Store 层。"""
         if consumable_id:
@@ -918,9 +932,9 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
             for g in self._current_groups()
         ]
 
-    async def _threshold_defaults(self):
+    async def _async_threshold_defaults(self):
         """阈值默认兜底链：库类型元数据 → 通用兜底。"""
-        meta = (await self._library()).type_meta(
+        meta = (await self._async_library()).type_meta(
             self.config_entry.data.get(CONF_ENTRY_TYPE, ""))
         if meta:
             return (meta.default_threshold_type, meta.default_threshold,
@@ -939,7 +953,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
             return self._save(options)
 
         # 阈值默认值兜底链：已存配置 → 库类型元数据 → 通用兜底
-        d_type, d_val, d_unit = await self._threshold_defaults()
+        d_type, d_val, d_unit = await self._async_threshold_defaults()
         threshold_type = self.config_entry.options.get(CONF_THRESHOLD_TYPE, d_type)
         threshold = self.config_entry.options.get(CONF_THRESHOLD, d_val)
         unit = self.config_entry.options.get(CONF_THRESHOLD_UNIT, d_unit)
@@ -1008,7 +1022,7 @@ class ConsumableManagerOptionsFlow(OptionsFlow):
                     options.pop(CONF_NOTIFICATION, None)
                 return self._save(options)
 
-        translations = await _get_translations(self.hass)
+        translations = await _async_get_translations(self.hass)
         style_prefix = f"component.{DOMAIN}.selector.notify_style.options."
         mode_prefix = f"component.{DOMAIN}.selector.notify_mode.options."
         style_options = [{"label": translations.get(f"{style_prefix}{s}", s),

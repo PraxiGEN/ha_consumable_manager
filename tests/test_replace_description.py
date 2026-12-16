@@ -15,9 +15,11 @@ from consumable_manager.const import (
     THRESHOLD_TYPE_LIFETIME_PERCENT,
 )
 
+
 def check(desc: str, cond: bool) -> None:
     """离线 harness 的 check(desc, cond) 断言 → pytest assert。"""
     assert cond, desc
+
 
 def make_entry(entry_id: str, title: str, data: dict, options: dict | None = None):
     """协调器测试用最小 ConfigEntry 替身（真实 DataUpdateCoordinator 仅存引用）。"""
@@ -40,9 +42,12 @@ LABELS = {
 }
 
 # registry 注入替身（预设设备/实体/区域关系）
+
+
 class _Ent:
     def __init__(self, device_id):
         self.device_id = device_id
+
 
 class _Dev:
     def __init__(self, area_id, manufacturer, model, name):
@@ -51,13 +56,16 @@ class _Dev:
         self.model = model
         self.name = name
 
+
 class _Area:
     def __init__(self, name):
         self.name = name
 
+
 class _AreaReg:
     def async_get_area(self, area_id):
         return _Area("书房") if area_id == "area_study" else None
+
 
 class _DevReg:
     def async_get(self, device_id):
@@ -66,20 +74,24 @@ class _DevReg:
                         "zhimi.airpurifier.m1", "空气净化器")
         return None
 
+
 class _EntReg:
     def async_get(self, entity_id):
         if entity_id == "sensor.purifier":
             return _Ent("dev_purifier")
         return None
 
+
 class _EntNoDev:
     device_id = None
+
 
 class _EntRegNoDev:
     def async_get(self, entity_id):
         if entity_id == "sensor.kitty_rule":
             return _EntNoDev()
         return None
+
 
 def _regs_purifier(monkeypatch) -> None:
     monkeypatch.setattr(ar_mod, "async_get", lambda hass: _AreaReg())
@@ -92,7 +104,7 @@ async def test_replace_description_structure(hass, monkeypatch) -> None:
     _regs_purifier(monkeypatch)
     from consumable_manager.library import load_library
     library = load_library()
-    from consumable_manager import bindings as _bindings
+    from consumable_manager.storage import bindings as _bindings
     entry = make_entry(
         "pur1", "空气净化器", {CONF_ENTRY_TYPE: "filter"},
         {
@@ -134,6 +146,7 @@ async def test_replace_description_structure(hass, monkeypatch) -> None:
     check("未绑定耗材显示未知", "**耗材**：未知" in desc2)
     check("无规格行", "**规格**：" not in desc2)
 
+
 async def test_replace_description_markdown_format(hass, monkeypatch) -> None:
     """更换待办描述应为 Markdown：标签加粗；规格用行内代码且省略名称前缀。"""
     _regs_purifier(monkeypatch)
@@ -151,7 +164,7 @@ async def test_replace_description_markdown_format(hass, monkeypatch) -> None:
             CONF_THRESHOLD_UNIT: "%",
         },
     )
-    from consumable_manager import bindings as _bindings
+    from consumable_manager.storage import bindings as _bindings
     await _bindings.async_set_binding(
         hass, "sensor.purifier", "filter_xiaomi_airpurifier_2")
     hass.config.language = "zh-Hans"
@@ -168,6 +181,7 @@ async def test_replace_description_markdown_format(hass, monkeypatch) -> None:
     check("规格紧随行内代码", spec_part.startswith("`"))
     check("规格含 meta 字段", "compatible" in desc)
     check("规格无名称前缀", not spec_part.startswith("`") or spec_part[1:].lstrip().startswith("{"))
+
 
 async def test_replace_description_no_device_unknown(hass, monkeypatch) -> None:
     """实体无设备关联（取不到 manufacturer/model）时，显示「未知」，不列类型全部耗材。"""

@@ -50,7 +50,7 @@ from consumable_manager.const import (
     UNIT_PERCENT,
 )
 
-from consumable_manager import bindings
+from consumable_manager.storage import bindings
 
 
 async def test_group_expansion(hass, monkeypatch) -> None:
@@ -161,6 +161,7 @@ async def test_group_expansion(hass, monkeypatch) -> None:
           set(coord4.triggered_entities())
           == {"sensor.leaf_b", "sensor.leaf_c"})
 
+
 async def test_group_trigger_generates_todos(hass, monkeypatch) -> None:
     """群组绑定 + 多成员触发：每个触发成员应生成独立待办（跑完整刷新管线）。"""
     type_entry = make_entry(
@@ -189,6 +190,7 @@ async def test_group_trigger_generates_todos(hass, monkeypatch) -> None:
           "设备A 请更换耗材。" in summaries
           and "设备B 请更换耗材。" in summaries)
     captured: dict = {}
+
     def _fake_track(hass_, entities, handler):
         captured["entities"] = list(entities)
         captured["handler"] = handler
@@ -203,6 +205,7 @@ async def test_group_trigger_generates_todos(hass, monkeypatch) -> None:
     if unsub is not None:
         unsub()
     check("订阅返回可卸载", captured.get("unsubbed") is True)
+
 
 async def test_binding_groups(hass, monkeypatch) -> None:
     """分组数据模型：groups 属性、entity_signature、逐组状态/属性、阈值覆盖。"""
@@ -275,6 +278,7 @@ async def test_binding_groups(hass, monkeypatch) -> None:
           coord2.entity_signature == (
               "replace_status:living", "replace_status:bedroom",
               "group_entity_data:living", "group_entity_data:bedroom"))
+
 
 async def test_custom_entity_group(hass, monkeypatch) -> None:
     """自定义耗材实体分组：合成倒计时数据实体 + 按剩余时间阈值触发。"""
@@ -354,6 +358,7 @@ async def test_custom_entity_group(hass, monkeypatch) -> None:
           coord.custom_remaining_in_unit(broken) is None)
     check("无 added_at 不触发", coord.group_status(broken) == STATE_OK)
 
+
 async def test_custom_entity_todo_and_binding(hass, monkeypatch) -> None:
     """自定义实体越阈 → 更换待办；绑定(Store)→ 待办描述含耗材型号。"""
     from consumable_manager.library import load_library
@@ -388,6 +393,7 @@ async def test_custom_entity_todo_and_binding(hass, monkeypatch) -> None:
     check("自定义实体越阈生成更换待办", len(todos) == 1)
     check("待办描述含绑定耗材名",
           "CR2032" in (todos[0].get("description") or ""))
+
 
 async def test_custom_entity_binding_reflection(hass, monkeypatch) -> None:
     """自定义实体绑定走 Store 层：group_attributes / 描述透出耗材，解绑回退未知。"""
@@ -430,6 +436,7 @@ async def test_custom_entity_binding_reflection(hass, monkeypatch) -> None:
     check("解绑后描述回退未知",
           "未知" in (coord._replace_description(syn) or ""))
 
+
 async def test_custom_entity_mark_replaced_reset(hass, monkeypatch) -> None:
     """勾选更换：自定义实体 added_at 重置为 now → 倒计时重启、不再触发。"""
     from consumable_manager.library import load_library
@@ -471,16 +478,16 @@ async def test_custom_entity_mark_replaced_reset(hass, monkeypatch) -> None:
     await coord._async_refresh()
     check("重置后整体不触发", coord.group_status(rg) == STATE_OK)
 
+
 async def test_bindings_prime_avoids_blocking_read(hass, monkeypatch) -> None:
     """预热后同步读取不触碰磁盘。"""
     clean_persist(hass)
     await bindings.async_set_binding(hass, "sensor.x", "battery_cr2032")
-    key = bindings._cache_key(hass)
-    bindings._BINDINGS_CACHE.pop(key, None)
-    bindings._PRIMED.discard(key)
+    bindings._BOX.reset_cache(hass)
     check("初始未预热", not bindings.is_primed(hass))
     calls: list[int] = []
     original = bindings._read_raw_sync
+
     def _counting(h) -> dict:
         calls.append(1)
         return original(h)
@@ -497,6 +504,7 @@ async def test_bindings_prime_avoids_blocking_read(hass, monkeypatch) -> None:
     check("写绑定不触发同步读盘", not calls)
     check("写入值可读回",
           bindings.get_binding(hass, "sensor.y") == "battery_aa")
+
 
 async def test_type_entry_setup_creates_group_entities(hass, monkeypatch) -> None:
     """async_setup_entry：按分组逐组生成诊断实体 + 分组数据传感器。"""
@@ -600,11 +608,14 @@ async def test_type_entry_setup_creates_group_entities(hass, monkeypatch) -> Non
     check("倒计时实体倒计时为正（按寿命）",
           ccs.native_value is not None and ccs.native_value > 0)
 
+
 async def test_group_regex_dynamic(hass, monkeypatch) -> None:
     """正则规则动态匹配：手动多选 ∪ 正则 live，新增匹配实体自动入组。"""
     import homeassistant.helpers.entity_registry as er_mod
+
     class _E:
         disabled_by = None
+
     class _EReg:
         entities = {
             "sensor.bat_a": _E(),

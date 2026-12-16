@@ -84,6 +84,7 @@
         "replace_needed": "需要更换耗材。",
         "last_replaced": "上次更换",
         "consumables": "耗材",
+        "replace_history": "更换历史",
         "desc_area": "区域",
         "desc_device": "设备",
         "desc_entity": "实体",

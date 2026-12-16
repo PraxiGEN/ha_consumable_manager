@@ -13,7 +13,7 @@ from .const import (
     NOTIFY_DEFAULT_SCHEDULE_TIME, NOTIFY_MODE_SCHEDULED, NOTIFY_TEXTS, PLATFORMS,
     TODO_KINDS,
 )
-from . import bindings
+from .storage import bindings
 from .coordinator import ConsumableManagerData, build_coordinator
 from .coordinator.base import ConsumableManagerConfigEntry
 from .notifications import async_flush_entry, async_scheduled_flush, scheduled_override
@@ -127,10 +127,12 @@ async def async_setup_entry(hass: HomeAssistant,
     type_meta = library.type_meta(entry.data.get(CONF_ENTRY_TYPE, ""))
     coordinator = build_coordinator(hass, entry, labels, type_meta, library)
     await coordinator.async_load_todos()
+    await coordinator.async_load_history()
     # 首次刷新建立数据基线；实体订阅使「改实体值」即时刷新，定时轮询由
     # DataUpdateCoordinator 在实体加入监听时自动启动
     await coordinator.async_config_entry_first_refresh()
     await coordinator.async_save_todos()
+    await coordinator.async_save_history()
     unsub = coordinator.subscribe()
     if unsub is not None:
         entry.async_on_unload(unsub)

@@ -35,7 +35,7 @@ from ..const import (
     TODO_KINDS,
     TODO_STATUS_COMPLETED,
 )
-from .. import todo_store
+from ..storage import todos as todo_store
 from ..user_library import async_load_library
 from ..notifications import (
     async_send_notification,
@@ -270,6 +270,14 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
     def _mark_todos_dirty(self) -> None:
         """标记待办有变更，等待串行写回。"""
         self._todos_dirty = True
+
+    async def async_load_history(self) -> None:
+        """恢复更换历史（无历史语义的协调器为空实现）。"""
+        return
+
+    async def async_save_history(self) -> None:
+        """更换历史落盘（无历史语义的协调器为空实现）。"""
+        return
 
     def _declared_member_ids(self) -> list[str] | None:
         """当前配置声明的成员（无配置成员语义的协调器返回 None）。"""
@@ -543,6 +551,7 @@ class BaseCoordinator(DataUpdateCoordinator[None]):
         # setup 期翻转：后续刷新才持久化
         self._baseline_established = True
         await self.async_save_todos()
+        await self.async_save_history()
         return None
 
 
