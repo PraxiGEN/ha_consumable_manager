@@ -12,6 +12,7 @@ Related Issue / 关联 Issue: #123
 - [ ] new feature: New feature / 新功能
 - [ ] refactor: Code refactoring and optimization / 重构与优化
 - [ ] breaking: Breaking change / 破坏性变更
+- [ ] chore: Chore / 维护性变更
 - [ ] docs: Documentation / 文档更新
 
 ## Testing / 测试
@@ -41,6 +42,7 @@ feat: add weather forecast support
 fix: resolve data update issue
 refactor: optimize cache mechanism
 breaking: change configuration format
+chore: bump integration version
 docs: update installation guide
 
 Branch / 分支:
@@ -56,6 +58,10 @@ CI checks / CI 检查:
 ✓ Branch / 分支
 ✓ Description / 描述
 ✓ Change Type / 变更类型
+
+Description body / 描述正文:
+Do not start any line with `##`; use at least `###` for internal headings.
+描述正文不得以 `##` 开头，内部小标题至少使用 `###`（避免破坏四节结构与 CI 节边界解析）。
 
 IMPORTANT / 重要提示:
 Please fill in the template as-is. Do not modify the template structure.
