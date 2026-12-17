@@ -45,6 +45,11 @@ breaking: change configuration format
 chore: bump integration version
 docs: update installation guide
 
+Description / 描述:
+Do not start description body with `##`; use at least `###` for inner headings.
+描述正文不得以 `##` 开头，内部小标题至少使用 `###`。
+（四节使用 `##` 作节标题，正文用 `##` 会破坏结构，并被 CI 的节边界解析误判为下一节。）
+
 Branch / 分支:
 Do not submit PR from main/master
 禁止从 main/master 提交 PR
@@ -58,10 +63,6 @@ CI checks / CI 检查:
 ✓ Branch / 分支
 ✓ Description / 描述
 ✓ Change Type / 变更类型
-
-Description body / 描述正文:
-Do not start any line with `##`; use at least `###` for internal headings.
-描述正文不得以 `##` 开头，内部小标题至少使用 `###`（避免破坏四节结构与 CI 节边界解析）。
 
 IMPORTANT / 重要提示:
 Please fill in the template as-is. Do not modify the template structure.
